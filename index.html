@@ -89,6 +89,17 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
 #switchMode{color:#235597;background:#f1f6fd}
 @media(max-width:500px){.action,.toolbtn{padding:4px 3px;font-size:13px}.split .more.action{flex-basis:30px}.actions .action{white-space:nowrap}.level-group .toolbtn{min-width:30px}.split:first-child{flex:2.2}}
 @media(max-width:360px){.actions .action{font-size:12px}#copyMenu{right:-30px}}
+#lineTools{position:relative}
+#styleBtn{flex:1.5;min-width:70px;padding:4px 1px;white-space:nowrap;font-size:13px}
+#styleBtn::after{content:" ▾"}
+#styleMenu button[data-style=h1]{font-size:19px;font-weight:bold}
+#styleMenu button[data-style=h2]{font-size:16px;font-weight:bold}
+#styleMenu button[aria-pressed=true]{background:#eaf2ff;color:#174877}
+.line.h1,.line.h2,.prow.h1,.prow.h2{display:block;padding-left:0;font-weight:700;line-height:1.35}
+.h1{font-size:16pt;margin:12pt 0 6pt}
+.h2{font-size:13pt;margin:9pt 0 4pt}
+.line.h1 .text,.line.h2 .text{line-height:1.35;min-height:1.35em}
+@media(max-width:380px){#lineTools .toolbtn{font-size:12px;padding:3px 1px}#lineTools .bullet-choice{min-width:26px;font-size:15px}#styleBtn{min-width:62px}}
 </style>
 </head>
 <body>
@@ -102,10 +113,15 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
     <p class="filename-hint">保存名：<output id="filenamePreview"></output></p>
     <div class="toolbar-row" id="lineTools">
       <div class="level-group" role="group" aria-label="箇条書きの種類">
-        <button class="toolbtn levelbtn" data-level="0" type="button">本文</button>
+        <button class="toolbtn more" id="styleBtn" aria-controls="styleMenu" aria-expanded="false" type="button">本文</button>
         <button class="toolbtn levelbtn bullet-choice" data-level="1" type="button" aria-label="第1段">￭</button>
         <button class="toolbtn levelbtn bullet-choice" data-level="2" type="button" aria-label="第2段">￮</button>
         <button class="toolbtn levelbtn bullet-choice" data-level="3" type="button" aria-label="第3段">✦</button>
+      </div>
+      <div class="pop" id="styleMenu" hidden>
+        <button data-style="plain">本文</button>
+        <button data-style="h1">大見出し</button>
+        <button data-style="h2">中見出し</button>
       </div>
       <button class="toolbtn" id="switchMode" type="button">⇄ 番号</button><button class="toolbtn" id="noMarkerBtn" type="button">記号なし</button>
     </div>
@@ -140,9 +156,10 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
       <details>
         <summary>使い方</summary>
         <div class="help">
+          <p>「本文 ▾」から大見出し（16pt）と中見出し（13pt）を選べます。行頭に「# 」か「## 」を付けて貼り付けるか、入力後に行末でEnterを押してください。全角の＃と全角スペースも使えます。見出しの次の行は本文です。</p>
           <p>「⇄ 番号」でボタンを切り替えます。行頭の 。／。。／。。。 は 1.／(1)／① に変換されます。貼り付け時または行末でEnterを押すと反映され、空行で番号がリセットされます。記号なしは 、。／、、。／、、、。 です。</p>
           <p>「開く」は .docx・.md・.txt に対応。保存とコピーの ▾ から形式を選べます。通常のテキストは装飾が消えます。ChatGPT用コピーには書式ルールが付きます。別途依頼文を添え、回答のコード部分だけを貼り付けてください。</p>
-          <p>Markdownは見出し（太字に変換）、リスト（最大3段）、太字、水平線に対応。赤字・改ページ・記号なしは独自記法で残します。</p>
+          <p>Markdownは大見出し・中見出し、リスト（最大3段）、太字、水平線に対応。赤字・改ページ・記号なしは独自記法で残します。</p>
           <p>ファイル名が空欄なら本文の先頭行を使います。「今日の日付」を選ぶと、日本時間の日付を「_20261120」の形式で付けます。</p>
           <p>文中に「**文字**」（太字）、「!!文字!!」（赤字）、「**!!文字!!**」（赤字＋太字）、「黒#文字#」（黒字）と入力し、Enterを押します。貼り付けでも適用でき、１行に複数指定できます。</p>
           <p>文字を選択して「B」「赤字」「黒字」を押すと、選択範囲に適用します。カーソルだけのときは、次に入力する文字に適用します。</p>
@@ -590,7 +607,15 @@ editor.addEventListener('click',event=>{
   selectOffsets(text,charLength(runsFrom(text)));
 });
 
+const headingPrefix=/^([#＃]{1,2})[ \t　]+/;
+function isHeading(t){return t==='h1'||t==='h2'}
+function headingMark(t){return t==='h1'?'# ':t==='h2'?'## ':''}
+document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>editLine(b.dataset.style,0));
 function updateTools(row){
+  const t=row.dataset.type;
+  byId('styleBtn').textContent=t==='h1'?'大見出し':t==='h2'?'中見出し':'本文';
+  byId('styleBtn').setAttribute('aria-pressed',String(t==='plain'||isHeading(t)));
+  document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(t===b.dataset.style)));
   const active=typingStyle?.text===textOf(row)?typingStyle.style:null;
   byId('boldBtn').setAttribute('aria-pressed',String(Boolean(active?.bold)));
   byId('redBtn').setAttribute('aria-pressed',String(Boolean(active?.red)));
@@ -599,7 +624,7 @@ function updateTools(row){
   byId('noMarkerBtn').setAttribute('aria-pressed',String(row.dataset.type==='continue'));
   document.querySelectorAll('.levelbtn').forEach(button=>{
     const level=row.dataset.type==='plain'?0:Number(row.dataset.level)+1;
-    button.setAttribute('aria-pressed',String(row.dataset.type!=='rule' && (!level || row.dataset.type==='continue' || (row.dataset.type==='number')===numbers) && Number(button.dataset.level)===level));
+    button.setAttribute('aria-pressed',String(!isHeading(t) && row.dataset.type!=='rule' && (!level || row.dataset.type==='continue' || (row.dataset.type==='number')===numbers) && Number(button.dataset.level)===level));
   });
 }
 
@@ -689,6 +714,38 @@ function splitLine(row,text,offset){
   render();
 }
 
+function handleEnter(row,text,offset){
+    clearTypingStyle();
+    const value=text.textContent.trim();
+    if(isHeading(row.dataset.type))splitLine(row,text,offset);
+    else if(['水平線','---'].includes(value)){
+      text.replaceChildren();
+      addRule(row);
+    }else if(value==='改ページ'){
+      setLineType(row,'plain');
+      row.dataset.pageBreak='true';
+      text.replaceChildren();
+      selectOffsets(text,0);
+      render();
+    }else if(row.dataset.type==='plain' && offset===text.textContent.length && (/^[、。]/.test(text.textContent)||headingPrefix.test(text.textContent))){
+      const item=parsePastedRow(text.textContent);
+      const rest=sliceRuns(runsFrom(text),(text.textContent.match(headingPrefix)||text.textContent.match(/^(?:、{1,3}。?|。{1,3})[ 　]?/))[0].length);
+      item.runs=formatCommandRuns(rest)?.runs??rest;
+      setLineType(row,item.type,item.level);
+      writeRuns(text,item.runs);
+      selectOffsets(insertAfter(row),0);
+      render();
+    }else splitLine(row,text,offset);
+  }
+
+editor.addEventListener('beforeinput',event=>{
+  if(!event.cancelable||event.isComposing||!['insertParagraph','insertLineBreak'].includes(event.inputType))return;
+  const text=selectableText(event.target),range=selectionInEditor();
+  if(!text||!range?.collapsed||selectableText(range.startContainer)!==text)return;
+  event.preventDefault();
+  handleEnter(text.closest('.line'),text,pointOffset(text,range.startContainer,range.startOffset));
+});
+
 editor.addEventListener('keydown',event=>{
   const text=selectableText(event.target);
   if(!text || event.isComposing || event.keyCode===229)return;
@@ -708,26 +765,8 @@ editor.addEventListener('keydown',event=>{
 
   if(event.key==='Enter'){
     event.preventDefault();
-    clearTypingStyle();
-    const value=text.textContent.trim();
-    if(['水平線','---'].includes(value)){
-      text.replaceChildren();
-      addRule(row);
-    }else if(value==='改ページ'){
-      setLineType(row,'plain');
-      row.dataset.pageBreak='true';
-      text.replaceChildren();
-      selectOffsets(text,0);
-      render();
-    }else if(row.dataset.type==='plain' && offset===text.textContent.length && /^[、。]/.test(text.textContent)){
-      const item=parsePastedRow(text.textContent);
-      const rest=sliceRuns(runsFrom(text),text.textContent.match(/^(?:、{1,3}。?|。{1,3})[ 　]?/)[0].length);
-      item.runs=formatCommandRuns(rest)?.runs??rest;
-      setLineType(row,item.type,item.level);
-      writeRuns(text,item.runs);
-      selectOffsets(insertAfter(row),0);
-      render();
-    }else splitLine(row,text,offset);
+    handleEnter(row,text,offset);
+    return;
   }
 
   if(event.key==='Backspace' && !event.shiftKey && range?.collapsed && offset===0){
@@ -778,6 +817,8 @@ function parsePastedRow(value,indents=[]){
     if(l===0)indents[0]=md[2].length+1;
     return {type:/^\d/.test(md[2])?'number':'bullet',level:l,runs:plainRuns(md[3])};
   }
+  const head=headingPrefix.exec(value);
+  if(head)return {type:'h'+head[1].length,level:0,runs:plainRuns(value.slice(head[0].length))};
   const heading=/^#{1,6}\s+(.+)$/.exec(value);
   if(heading)return {type:'plain',level:0,runs:plainRuns(heading[1]).map(x=>({...x,bold:true}))};
   const match=/^(、{1,3})(。)?[ 　]?/.exec(value);
@@ -893,12 +934,12 @@ function previewRow(data,runs=data.runs,continuation=false){
     row.setAttribute('role','separator');
     return row;
   }
-  if(!data.text){
+  if(!data.text&&!isHeading(data.type)){
     row.className='prow blank';
     return row;
   }
   row.className=['prow','lv'+(data.level+1),data.type==='continue'?'cont':data.type,continuation?'continuation':''].join(' ');
-  if(data.type!=='plain'){
+  if(data.type!=='plain'&&!isHeading(data.type)){
     const mark=document.createElement('span');
     mark.className='pmark';
     mark.textContent=data.label ?? markers[data.level] ?? markers[2];
@@ -942,8 +983,24 @@ function render(save=true){
   }
   function fits(row){return row.offsetTop+row.offsetHeight<=pageBody.clientHeight+1;}
   newPage();
-  for(const data of rows){
-    if(data.pageBreakBefore)newPage();
+  for(const [i,data] of rows.entries()){
+    if(data.pageBreakBefore && pageBody.childElementCount)newPage();
+    // Reserve room for consecutive headings, blank lines and the first line of body text.
+    if(isHeading(data.type)&&pageBody.childElementCount){
+      const probes=[];
+      let move=false;
+      for(let j=i;j<rows.length;j++){
+        const next=rows[j];
+        if(j>i&&next.pageBreakBefore)break;
+        const body=!isHeading(next.type)&&!!next.text;
+        const probe=previewRow(next,body?sliceRuns(next.runs,0,1):next.runs);
+        pageBody.append(probe);probes.push(probe);
+        if(!fits(probe)){move=true;break}
+        if(body||next.type==='rule')break;
+      }
+      probes.forEach(p=>p.remove());
+      if(move)newPage();
+    }
     const row=previewRow(data);
     pageBody.append(row);
     if(fits(row))continue;
@@ -1003,7 +1060,7 @@ function setRows(rows){
   savedSelection=null;
   clearTypingStyle();
   const lines=rows.map(row=>makeLine({
-    type:['number','bullet','continue','plain','rule'].includes(row.type)?row.type:'plain',
+    type:['h1','h2','number','bullet','continue','plain','rule'].includes(row.type)?row.type:'plain',
     level:Math.min(3,Math.max(0,Number(row.level)||0)),
     pageBreakBefore:row.pageBreakBefore===true,runs:mergeRuns(row.runs||[])
   }));
@@ -1041,7 +1098,7 @@ byId('resetBtn').addEventListener('click',()=>{
 
 function dotText(rows){
   return rows.flatMap(row=>{
-    const prefix=row.type==='number'?'。'.repeat(row.level+1):['bullet','continue'].includes(row.type)
+    const prefix=isHeading(row.type)?headingMark(row.type):row.type==='number'?'。'.repeat(row.level+1):['bullet','continue'].includes(row.type)
       ? '、'.repeat(Math.min(3,row.level+1))+(row.type==='continue'?'。':'') : '';
     const body=row.type==='rule'?'水平線':prefix+formatCopyText(row.runs);
     return row.pageBreakBefore?['改ページ',body]:[body];
@@ -1051,6 +1108,7 @@ function exportText(rows,kind){
   if(kind==='dot')return dotText(rows);
   if(kind==='chat')return [
     '次の本文を依頼に沿って編集し、本文だけをコードブロックで返してください。',
+    '大見出しは「# 」、中見出しは「## 」で始め、半角スペースと見出しの階層を維持してください。',
     '行頭の「、」「、、」「、、、」は第1〜3段の箇条書き、「、。」「、、。」「、、、。」は同じ位置の記号なしです。',
     '「。」「。。」「。。。」は第1〜3段の自動番号です。数字は書かず、行頭の記号と空行を維持してください。',
     '**太字**、!!赤字!!、**!!赤い太字!!**、黒#黒字# を維持し、改ページと水平線はそれぞれ単独の行にしてください。',
@@ -1058,7 +1116,7 @@ function exportText(rows,kind){
   const md=kind==='md',widths=[2,2,2];
   return rows.flatMap(row=>{
     const l=row.level;
-    let prefix='';
+    let prefix=md?headingMark(row.type):'';
     if(['number','bullet'].includes(row.type)){
       const mark=row.type==='number'?(md?row.index+'.':row.label):(md?'-':markers[l]);
       widths[l]=mark.length+1;
@@ -1126,8 +1184,8 @@ function escapeXml(value){
   const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'};
   return value.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[&<>"']/g,char=>entities[char]);
 }
-function runXml(run){
-  const properties=wordFont+(run.bold?'<w:b/><w:bCs/>':'')+(run.red?'<w:color w:val="FF0000"/>':'')+wordSize;
+function runXml(run,heading=false){
+  const properties=wordFont+(run.bold?'<w:b/><w:bCs/>':'')+(run.red?'<w:color w:val="FF0000"/>':'')+(heading?'':wordSize);
   const body=run.text.split(/([\t\n])/).map(text=>{
     if(text==='\t')return '<w:tab/>';
     if(text==='\n')return '<w:br/>';
@@ -1138,6 +1196,10 @@ function runXml(run){
 
 function paragraphXml(row){
   const pageBreak=row.pageBreakBefore?'<w:pageBreakBefore/>':'';
+  if(isHeading(row.type)){
+    const style=row.type==='h1'?'Heading1':'Heading2';
+    return '<w:p><w:pPr><w:pStyle w:val="'+style+'"/>'+pageBreak+'</w:pPr>'+row.runs.map(x=>runXml(x,true)).join('')+'</w:p>';
+  }
   if(row.type==='rule'){
     return '<w:p><w:pPr>'+pageBreak+'<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="667085"/></w:pBdr></w:pPr></w:p>';
   }
@@ -1145,7 +1207,7 @@ function paragraphXml(row){
     ? '<w:numPr><w:ilvl w:val="'+Math.min(2,row.level)+'"/><w:numId w:val="'+(row.listId||4)+'"/></w:numPr>' : '';
   const indent=row.type==='continue'?'<w:ind w:left="'+([360,640,1080,1520][row.level] ?? 360)+'"/>'
     : row.type==='plain'?'<w:ind w:left="0" w:firstLine="0"/>':'';
-  return '<w:p><w:pPr>'+pageBreak+list+wordSpacing+indent+'</w:pPr>'+row.runs.map(runXml).join('')+'</w:p>';
+  return '<w:p><w:pPr>'+pageBreak+list+wordSpacing+indent+'</w:pPr>'+row.runs.map(x=>runXml(x)).join('')+'</w:p>';
 }
 
 function documentXml(rows){
@@ -1178,6 +1240,13 @@ function relationshipsXml(relationships){
   ).join('')+'</Relationships>';
 }
 
+function headingStyle(n){
+  const size=n===1?32:26;
+  return '<w:style w:type="paragraph" w:styleId="Heading'+n+'"><w:name w:val="heading '+n+'"/>'+
+    '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/>'+
+    '<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="'+(n===1?240:180)+'" w:after="'+(n===1?120:80)+'" w:line="324" w:lineRule="auto"/>'+
+    '<w:outlineLvl w:val="'+(n-1)+'"/></w:pPr><w:rPr>'+wordFont+'<w:b/><w:bCs/><w:sz w:val="'+size+'"/><w:szCs w:val="'+size+'"/></w:rPr></w:style>';
+}
 function buildWord(rows){
   const zip=new JSZip();
   const contentType='application/vnd.openxmlformats-officedocument.wordprocessingml.';
@@ -1194,7 +1263,7 @@ function buildWord(rows){
   zip.file('word/styles.xml',xmlHeader+'<w:styles xmlns:w="'+wordNs+'"><w:docDefaults><w:rPrDefault><w:rPr>'+
     wordFont+wordSize+'</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'+
     '</w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal">'+
-    '<w:name w:val="Normal"/></w:style></w:styles>');
+    '<w:name w:val="Normal"/></w:style>'+headingStyle(1)+headingStyle(2)+'</w:styles>');
   return zip;
 }
 
@@ -1235,6 +1304,9 @@ function readParagraph(node,ordered){
   const level=list?Math.min(2,Math.max(0,Number(xmlAttribute(xmlChild(list,'ilvl'),'val'))||0))
     : left>=1400?3:left>=900?2:left>=500?1:0;
   if(list && ordered.has(xmlAttribute(xmlChild(list,'numId'),'val')+':'+level))type='number';
+  const style=xmlAttribute(xmlChild(props,'pStyle'),'val')||'';
+  const h=/^(?:heading|見出し)\s*([12])$/i.exec(style);
+  if(h)type='h'+h[1];
   const runs=[];
   for(const child of node.children){
     const group=['hyperlink','smartTag'].includes(child.localName)?child.children:[child];
@@ -1253,7 +1325,7 @@ function readParagraph(node,ordered){
     }
   }
   if(!runs.some(run=>run.text) && xmlChild(xmlChild(props,'pBdr'),'bottom'))type='rule';
-  return {type,level,runs:mergeRuns(runs),pageBreakBefore:xmlOn(xmlChild(props,'pageBreakBefore'))};
+  return {type,level:isHeading(type)?0:level,runs:mergeRuns(runs),pageBreakBefore:xmlOn(xmlChild(props,'pageBreakBefore'))};
 }
 
 async function importWord(file){
