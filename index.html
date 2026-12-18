@@ -74,6 +74,21 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
   .pane+.pane{border-left:0;border-top:1px solid #e8e9ec}
   .line{font-size:16px}
 }
+ 
+.split{display:flex;position:relative;flex:1.6;min-width:0}
+.split:first-child{flex:2}
+.split .action:first-child{border-radius:8px 0 0 8px}
+.split .more.action{flex:0 0 36px;border-radius:0 8px 8px 0;border-left:1px solid #8886;font-size:18px}
+.pop{position:absolute;top:calc(100% + 4px);left:0;z-index:10;background:white;border:1px solid #d4d8df;box-shadow:0 6px 22px #18223626;border-radius:10px;padding:4px;min-width:180px;max-height:42dvh;overflow:auto}
+#copyMenu{left:auto;right:0}
+.pop button{display:block;width:100%;background:white;color:#152336;border:0;text-align:left;padding:11px;border-radius:6px;font-size:14px}
+.pop button:hover,.pop button:focus-visible{background:#eef3fa}
+.number{grid-template-columns:max-content minmax(0,1fr)}
+.number .marker,.number .pmark{min-width:1.65em;padding-right:.25em;white-space:nowrap}
+.number.lv3 .marker,.number.lv3 .pmark{font-size:1em;line-height:inherit}
+#switchMode{color:#235597;background:#f1f6fd}
+@media(max-width:500px){.action,.toolbtn{padding:4px 3px;font-size:13px}.split .more.action{flex-basis:30px}.actions .action{white-space:nowrap}.level-group .toolbtn{min-width:30px}.split:first-child{flex:2.2}}
+@media(max-width:360px){.actions .action{font-size:12px}#copyMenu{right:-30px}}
 </style>
 </head>
 <body>
@@ -92,7 +107,7 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
         <button class="toolbtn levelbtn bullet-choice" data-level="2" type="button" aria-label="第2段">￮</button>
         <button class="toolbtn levelbtn bullet-choice" data-level="3" type="button" aria-label="第3段">✦</button>
       </div>
-      <button class="toolbtn" id="noMarkerBtn" type="button">記号なし</button>
+      <button class="toolbtn" id="switchMode" type="button">⇄ 番号</button><button class="toolbtn" id="noMarkerBtn" type="button">記号なし</button>
     </div>
     <div class="toolbar-row toolbar-secondary" id="formatTools">
       <button class="toolbtn" id="pageBreakBtn" type="button" aria-label="改ページ" title="この行から改ページ・解除">改頁</button>
@@ -102,10 +117,12 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
       <button class="toolbtn" id="blackBtn" type="button">黒字</button>
     </div>
     <div class="actions">
-      <button class="action primary" id="downloadBtn" type="button">Wordで保存</button>
-      <button class="action" id="copyDotTextBtn" type="button" aria-label="、形式でコピー">コピー</button>
-      <button class="action" id="importBtn" type="button">Wordを開く</button>
-      <input id="wordFileInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <div class="split"><button class="action primary" id="downloadBtn">Wordで保存</button><button class="action primary more" aria-expanded="false" aria-controls="saveMenu" aria-label="保存形式を選択">▾</button>
+        <div hidden class="pop" id="saveMenu"><button data-save="docx">Word（.docx）</button><button data-save="md">Markdown（.md）</button><button data-save="txt">テキスト（.txt）</button></div></div>
+      <div class="split"><button class="action" id="copyDotTextBtn">コピー</button><button class="action more" aria-expanded="false" aria-controls="copyMenu" aria-label="コピー形式を選択">▾</button>
+        <div hidden class="pop" id="copyMenu"><button data-copy="dot">独自形式（、。）</button><button data-copy="chat">ChatGPT用コピー</button><button data-copy="md">Markdown形式</button><button data-copy="txt">通常のテキスト</button></div></div>
+      <button class="action" id="importBtn" title="Word・Markdown・テキスト">開く</button>
+      <input id="wordFileInput" type="file" accept=".docx,.md,.markdown,.txt" hidden>
     </div>
   </div>
   <div class="workspace">
@@ -123,12 +140,15 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
       <details>
         <summary>使い方</summary>
         <div class="help">
+          <p>「⇄ 番号」でボタンを切り替えます。行頭の 。／。。／。。。 は 1.／(1)／① に変換されます。貼り付け時または行末でEnterを押すと反映され、空行で番号がリセットされます。記号なしは 、。／、、。／、、、。 です。</p>
+          <p>「開く」は .docx・.md・.txt に対応。保存とコピーの ▾ から形式を選べます。通常のテキストは装飾が消えます。ChatGPT用コピーには書式ルールが付きます。別途依頼文を添え、回答のコード部分だけを貼り付けてください。</p>
+          <p>Markdownは見出し（太字に変換）、リスト（最大3段）、太字、水平線に対応。赤字・改ページ・記号なしは独自記法で残します。</p>
           <p>ファイル名が空欄なら本文の先頭行を使います。「今日の日付」を選ぶと、日本時間の日付を「_20261120」の形式で付けます。</p>
           <p>文中に「**文字**」（太字）、「!!文字!!」（赤字）、「**!!文字!!**」（赤字＋太字）、「黒#文字#」（黒字）と入力し、Enterを押します。貼り付けでも適用でき、１行に複数指定できます。</p>
           <p>文字を選択して「B」「赤字」「黒字」を押すと、選択範囲に適用します。カーソルだけのときは、次に入力する文字に適用します。</p>
           <p>行を選んで本文や箇条書きを切り替えます。「記号なし」はインデントを残します。Enterで本文行を追加します。貼り付け時に行頭の「、」「、、」「、、、」を箇条書きに、「、。」「、、。」「、、、。」を記号なしのインデント行に変換します。</p>
           <p>「改頁」はこの行からの改ページを切り替えます。「―」は水平線を挿入します。「改ページ」「水平線」「---」だけの行を入力してEnterを押すか、貼り付けても設定できます。</p>
-          <p>「コピー」は箇条書きを「、形式」、太字・赤字を「**」と「!!」のコマンドに戻してコピーします。貼り付けると書式を復元できます。編集中の内容は、このブラウザに自動保存されます。</p>
+          <p>「コピー」は箇条書きを「、。形式」、太字・赤字を「**」と「!!」のコマンドに戻してコピーします。貼り付けると書式を復元できます。編集中の内容は、このブラウザに自動保存されます。</p>
         </div>
       </details>
       <button class="action" id="resetBtn" type="button">リセット</button>
@@ -188,7 +208,7 @@ function setLineType(row,type,level=0){
   row.dataset.level=level;
   row.className=['line','lv'+(level+1),type==='continue'?'cont':type].join(' ');
   row.querySelector('.marker')?.remove();
-  if(type==='bullet'||type==='continue'){
+  if(type==='number'||type==='bullet'||type==='continue'){
     const mark=document.createElement('span');
     mark.className='marker';
     mark.setAttribute('aria-hidden','true');
@@ -579,7 +599,7 @@ function updateTools(row){
   byId('noMarkerBtn').setAttribute('aria-pressed',String(row.dataset.type==='continue'));
   document.querySelectorAll('.levelbtn').forEach(button=>{
     const level=row.dataset.type==='plain'?0:Number(row.dataset.level)+1;
-    button.setAttribute('aria-pressed',String(row.dataset.type!=='rule' && Number(button.dataset.level)===level));
+    button.setAttribute('aria-pressed',String(row.dataset.type!=='rule' && (!level || row.dataset.type==='continue' || (row.dataset.type==='number')===numbers) && Number(button.dataset.level)===level));
   });
 }
 
@@ -599,11 +619,25 @@ function selectedLine(){
   return selectableText(toolbarSelection().startContainer).closest('.line');
 }
 
+let numbers=false;
+byId('switchMode').onclick=()=>{
+  numbers=!numbers;
+  byId('switchMode').textContent=numbers?'⇄ 記号':'⇄ 番号';
+  document.querySelectorAll('.bullet-choice').forEach((b,i)=>{
+    b.textContent=numbers?['1.','(1)','①'][i]:markers[i];
+    b.setAttribute('aria-label',(numbers?'番号':'記号')+' 第'+(i+1)+'段');
+  });
+  updateTools(selectedLine());
+};
 function editLine(type,level){
   const row=selectedLine();
-  const text=textOf(row);
+  const end=selectableText(toolbarSelection().endContainer)?.closest('.line')||row;
+  const text=textOf(end);
   clearTypingStyle();
-  setLineType(row,type,level);
+  for(let line=row;line;line=line.nextElementSibling){
+    if(line.dataset.type!=='rule'||row===end)setLineType(line,type,level);
+    if(line===end)break;
+  }
   selectOffsets(text,charLength(runsFrom(text)));
   render();
 }
@@ -611,12 +645,12 @@ function editLine(type,level){
 document.querySelectorAll('.levelbtn').forEach(button=>{
   button.addEventListener('click',()=>{
     const level=Number(button.dataset.level);
-    editLine(level?'bullet':'plain',Math.max(0,level-1));
+    editLine(level?(numbers?'number':'bullet'):'plain',Math.max(0,level-1));
   });
 });
 byId('noMarkerBtn').addEventListener('click',()=>{
   const row=selectedLine();
-  if(row.dataset.type==='bullet'||row.dataset.type==='continue')editLine('continue',Number(row.dataset.level));
+  if(row.dataset.type==='number'||row.dataset.type==='bullet'||row.dataset.type==='continue')editLine('continue',Number(row.dataset.level));
 });
 byId('pageBreakBtn').addEventListener('click',()=>{
   const row=selectedLine();
@@ -685,6 +719,14 @@ editor.addEventListener('keydown',event=>{
       text.replaceChildren();
       selectOffsets(text,0);
       render();
+    }else if(row.dataset.type==='plain' && offset===text.textContent.length && /^[、。]/.test(text.textContent)){
+      const item=parsePastedRow(text.textContent);
+      const rest=sliceRuns(runsFrom(text),text.textContent.match(/^(?:、{1,3}。?|。{1,3})[ 　]?/)[0].length);
+      item.runs=formatCommandRuns(rest)?.runs??rest;
+      setLineType(row,item.type,item.level);
+      writeRuns(text,item.runs);
+      selectOffsets(insertAfter(row),0);
+      render();
     }else splitLine(row,text,offset);
   }
 
@@ -725,8 +767,19 @@ function plainRuns(text){
   return formatCommandRuns(runs)?.runs ?? runs;
 }
 
-function parsePastedRow(value){
+function parsePastedRow(value,indents=[]){
   if(['水平線','---'].includes(value.trim()))return {type:'rule',level:0,runs:[]};
+  const number=/^(。{1,3})[ 　]?/.exec(value);
+  if(number)return {type:'number',level:number[1].length-1,runs:plainRuns(value.slice(number[0].length))};
+  const md=/^([ \t]*)([-+*]|\d+[.)])[ \t]+(.*)$/.exec(value);
+  if(md){
+    const indent=md[1].replace(/\t/g,'    ').length;
+    const l=indent===0?0:indent>=(indents[0]>=4?indents[0]+2:4)?2:1;
+    if(l===0)indents[0]=md[2].length+1;
+    return {type:/^\d/.test(md[2])?'number':'bullet',level:l,runs:plainRuns(md[3])};
+  }
+  const heading=/^#{1,6}\s+(.+)$/.exec(value);
+  if(heading)return {type:'plain',level:0,runs:plainRuns(heading[1]).map(x=>({...x,bold:true}))};
   const match=/^(、{1,3})(。)?[ 　]?/.exec(value);
   if(!match)return {type:'plain',level:0,runs:plainRuns(value)};
   return {type:match[2]?'continue':'bullet',level:match[1].length-1,runs:plainRuns(value.slice(match[0].length))};
@@ -745,7 +798,7 @@ editor.addEventListener('paste',event=>{
   const to=range?pointOffset(last,range.endContainer,range.endOffset):from;
   const before=sliceRuns(firstRuns,0,from);
   const after=sliceRuns(runsFrom(last),to);
-  const items=[];
+  const items=[],indents=[];
   let pendingBreak=false;
   const raw=event.clipboardData.getData('text/plain');
   raw.replace(/\r\n?/g,'\n').split('\n').forEach((value,index)=>{
@@ -754,7 +807,7 @@ editor.addEventListener('paste',event=>{
       return;
     }
     const data=index===0 && from!==0
-      ? {type:'plain',level:0,runs:plainRuns(value)} : parsePastedRow(value);
+      ? {type:'plain',level:0,runs:plainRuns(value)} : parsePastedRow(value,indents);
     items.push({...data,pageBreakBefore:pendingBreak});
     pendingBreak=false;
   });
@@ -790,7 +843,9 @@ editor.addEventListener('paste',event=>{
 });
 
 function dataRows(){
-  return [...editor.children].map(row=>{
+  const count=[0,0,0],ids=[];
+  let nextId=5;
+  const rows= [...editor.children].map(row=>{
     const runs=runsFrom(textOf(row));
     const level=Number(row.dataset.level);
     return {
@@ -799,6 +854,22 @@ function dataRows(){
       runs,text:runs.map(run=>run.text).join('')
     };
   });
+  rows.forEach((row,i)=>{
+    const l=row.level;
+    if(row.type==='rule'||(row.type==='plain'&&!row.text.trim())){
+      count.fill(0);ids.length=0;
+    }else if(row.type==='number'||row.type==='bullet'){
+      count.fill(0,l+1);ids.length=l+1;
+      if(row.type==='number'){
+        const n=++count[l];
+        row.listId=ids[l]??=nextId++;
+        row.index=n;
+        row.label=l===0?n+'.':l===1?'('+n+')':n<=20?String.fromCodePoint(9311+n):'('+n+')';
+        editor.children[i].querySelector('.marker').textContent=row.label;
+      }
+    }
+  });
+  return rows;
 }
 
 function todayDate(){
@@ -810,7 +881,7 @@ function todayDate(){
 
 function filename(rows){
   const base=filenameInput.value.trim() || rows[0]?.text.trim() || '文書';
-  const safe=base.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'').replace(/\.docx$/i,'')
+  const safe=base.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'').replace(/\.(?:md|markdown|txt|docx)$/i,'')
     .replace(/[. ]+$/g,'').trim() || '文書';
   return safe+(includeTodayDate.checked?'_'+todayDate():'')+'.docx';
 }
@@ -830,7 +901,7 @@ function previewRow(data,runs=data.runs,continuation=false){
   if(data.type!=='plain'){
     const mark=document.createElement('span');
     mark.className='pmark';
-    mark.textContent=markers[data.level] ?? markers[2];
+    mark.textContent=data.label ?? markers[data.level] ?? markers[2];
     row.append(mark);
   }
   const text=document.createElement('span');
@@ -932,7 +1003,7 @@ function setRows(rows){
   savedSelection=null;
   clearTypingStyle();
   const lines=rows.map(row=>makeLine({
-    type:['bullet','continue','plain','rule'].includes(row.type)?row.type:'plain',
+    type:['number','bullet','continue','plain','rule'].includes(row.type)?row.type:'plain',
     level:Math.min(3,Math.max(0,Number(row.level)||0)),
     pageBreakBefore:row.pageBreakBefore===true,runs:mergeRuns(row.runs||[])
   }));
@@ -970,14 +1041,61 @@ byId('resetBtn').addEventListener('click',()=>{
 
 function dotText(rows){
   return rows.flatMap(row=>{
-    const prefix=['bullet','continue'].includes(row.type)
+    const prefix=row.type==='number'?'。'.repeat(row.level+1):['bullet','continue'].includes(row.type)
       ? '、'.repeat(Math.min(3,row.level+1))+(row.type==='continue'?'。':'') : '';
     const body=row.type==='rule'?'水平線':prefix+formatCopyText(row.runs);
     return row.pageBreakBefore?['改ページ',body]:[body];
   }).join('\n');
 }
-byId('copyDotTextBtn').addEventListener('click',async()=>{
-  const value=dotText(dataRows());
+function exportText(rows,kind){
+  if(kind==='dot')return dotText(rows);
+  if(kind==='chat')return [
+    '次の本文を依頼に沿って編集し、本文だけをコードブロックで返してください。',
+    '行頭の「、」「、、」「、、、」は第1〜3段の箇条書き、「、。」「、、。」「、、、。」は同じ位置の記号なしです。',
+    '「。」「。。」「。。。」は第1〜3段の自動番号です。数字は書かず、行頭の記号と空行を維持してください。',
+    '**太字**、!!赤字!!、**!!赤い太字!!**、黒#黒字# を維持し、改ページと水平線はそれぞれ単独の行にしてください。',
+    '【本文】',dotText(rows)].join('\n');
+  const md=kind==='md',widths=[2,2,2];
+  return rows.flatMap(row=>{
+    const l=row.level;
+    let prefix='';
+    if(['number','bullet'].includes(row.type)){
+      const mark=row.type==='number'?(md?row.index+'.':row.label):(md?'-':markers[l]);
+      widths[l]=mark.length+1;
+      prefix=' '.repeat(md?widths.slice(0,l).reduce((a,b)=>a+b,0):2*l)+mark+' ';
+    }else if(row.type==='continue')prefix=md?'、'.repeat(l+1)+'。':'  '.repeat(l+1);
+    const line=row.type==='rule'?'---':prefix+(md?formatCopyText(row.runs):row.text);
+    return row.pageBreakBefore?[md?'改ページ':'',line]:[line];
+  }).join('\n');
+}
+function closeMenus(){
+  document.querySelectorAll('.more').forEach(b=>{
+    byId(b.getAttribute('aria-controls')).hidden=true;
+    b.setAttribute('aria-expanded','false');
+  });
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.more'),open=b?.getAttribute('aria-expanded')==='false';
+  closeMenus();
+  if(open){
+    byId(b.getAttribute('aria-controls')).hidden=false;
+    b.setAttribute('aria-expanded','true');
+  }
+});
+document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{
+  const ext=b.dataset.save,rows=dataRows();
+  if(ext==='docx')return byId('downloadBtn').click();
+  const link=document.createElement('a');
+  link.download=filename(rows).slice(0,-5)+'.'+ext;
+  link.href=URL.createObjectURL(new Blob([exportText(rows,ext)],{type:ext==='md'?'text/markdown;charset=utf-8':'text/plain;charset=utf-8'}));
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+});
+byId('copyDotTextBtn').onclick=()=>copyAs('dot');
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyAs(b.dataset.copy));
+async function copyAs(kind){
+  const value=exportText(dataRows(),kind);
   try{
     await navigator.clipboard.writeText(value);
   }catch{
@@ -991,9 +1109,9 @@ byId('copyDotTextBtn').addEventListener('click',async()=>{
     if(!copied){alert('コピーできませんでした。');return;}
   }
   const button=byId('copyDotTextBtn');
-  button.textContent='コピーしました';
+  button.textContent='完了 ✓';
   setTimeout(()=>{button.textContent='コピー';},1200);
-});
+}
 
 const wordNs='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const relationshipNs='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -1023,8 +1141,8 @@ function paragraphXml(row){
   if(row.type==='rule'){
     return '<w:p><w:pPr>'+pageBreak+'<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="667085"/></w:pBdr></w:pPr></w:p>';
   }
-  const list=row.text && row.type==='bullet'
-    ? '<w:numPr><w:ilvl w:val="'+Math.min(2,row.level)+'"/><w:numId w:val="4"/></w:numPr>' : '';
+  const list=row.type==='number'||(row.text && row.type==='bullet')
+    ? '<w:numPr><w:ilvl w:val="'+Math.min(2,row.level)+'"/><w:numId w:val="'+(row.listId||4)+'"/></w:numPr>' : '';
   const indent=row.type==='continue'?'<w:ind w:left="'+([360,640,1080,1520][row.level] ?? 360)+'"/>'
     : row.type==='plain'?'<w:ind w:left="0" w:firstLine="0"/>':'';
   return '<w:p><w:pPr>'+pageBreak+list+wordSpacing+indent+'</w:pPr>'+row.runs.map(runXml).join('')+'</w:p>';
@@ -1035,7 +1153,13 @@ function documentXml(rows){
     '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1985" w:right="1701" w:bottom="1701" w:left="1701" w:header="851" w:footer="992" w:gutter="0"/><w:cols w:space="425"/><w:docGrid w:type="lines" w:linePitch="360"/></w:sectPr></w:body></w:document>';
 }
 
-function numberingXml(){
+function numberingXml(rows){
+  const defs=[...new Set(rows.map(r=>r.listId).filter(Boolean))].map(id=>
+    '<w:num w:numId="'+id+'"><w:abstractNumId w:val="5"/></w:num>').join('');
+  const ordered=['%1.','(%2)','%3'].map((label,i)=>
+    '<w:lvl w:ilvl="'+i+'"><w:start w:val="1"/><w:numFmt w:val="'+(i===2?'decimalEnclosedCircle':'decimal')+'"/>'+
+    '<w:suff w:val="space"/><w:lvlText w:val="'+label+'"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="'+[360,640,1080][i]+'" w:hanging="'+(i?440:360)+'"/></w:pPr></w:lvl>').join('');
+
   const levels=markers.map((marker,index)=>{
     const left=[360,640,1080][index];
     const hanging=index===0?360:440;
@@ -1045,7 +1169,7 @@ function numberingXml(){
       '<w:rPr><w:rFonts w:ascii="Yu Gothic" w:eastAsia="Yu Gothic" w:hAnsi="Yu Gothic" w:hint="eastAsia"/>'+size+'</w:rPr></w:lvl>';
   }).join('');
   return xmlHeader+'<w:numbering xmlns:w="'+wordNs+'"><w:abstractNum w:abstractNumId="3"><w:multiLevelType w:val="hybridMultilevel"/>'+
-    levels+'</w:abstractNum><w:num w:numId="4"><w:abstractNumId w:val="3"/></w:num></w:numbering>';
+    levels+'</w:abstractNum><w:abstractNum w:abstractNumId="5"><w:multiLevelType w:val="multilevel"/>'+ordered+'</w:abstractNum><w:num w:numId="4"><w:abstractNumId w:val="3"/></w:num>'+defs+'</w:numbering>';
 }
 
 function relationshipsXml(relationships){
@@ -1066,7 +1190,7 @@ function buildWord(rows){
   zip.file('_rels/.rels',relationshipsXml([['officeDocument','word/document.xml']]));
   zip.file('word/_rels/document.xml.rels',relationshipsXml([['styles','styles.xml'],['numbering','numbering.xml']]));
   zip.file('word/document.xml',documentXml(rows));
-  zip.file('word/numbering.xml',numberingXml());
+  zip.file('word/numbering.xml',numberingXml(rows));
   zip.file('word/styles.xml',xmlHeader+'<w:styles xmlns:w="'+wordNs+'"><w:docDefaults><w:rPrDefault><w:rPr>'+
     wordFont+wordSize+'</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'+
     '</w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal">'+
@@ -1102,7 +1226,7 @@ function xmlAttribute(node,name){
 }
 function xmlOn(node){return Boolean(node) && !['0','false','off'].includes(xmlAttribute(node,'val'));}
 
-function readParagraph(node){
+function readParagraph(node,ordered){
   const props=xmlChild(node,'pPr');
   const list=xmlChild(props,'numPr');
   const indent=xmlChild(props,'ind');
@@ -1110,6 +1234,7 @@ function readParagraph(node){
   let type=list?'bullet':left>0?'continue':'plain';
   const level=list?Math.min(2,Math.max(0,Number(xmlAttribute(xmlChild(list,'ilvl'),'val'))||0))
     : left>=1400?3:left>=900?2:left>=500?1:0;
+  if(list && ordered.has(xmlAttribute(xmlChild(list,'numId'),'val')+':'+level))type='number';
   const runs=[];
   for(const child of node.children){
     const group=['hyperlink','smartTag'].includes(child.localName)?child.children:[child];
@@ -1139,10 +1264,27 @@ async function importWord(file){
   const doc=new DOMParser().parseFromString(xml,'application/xml');
   if(doc.querySelector('parsererror'))throw new Error('Word XMLを解析できません');
   const body=xmlChild(doc.documentElement,'body');
-  const rows=[...(body?.children||[])].filter(node=>node.localName==='p').map(readParagraph);
+  const ordered=new Set();
+  const part=zip.file('word/numbering.xml');
+  if(part){
+    const defs=new DOMParser().parseFromString(await part.async('string'),'application/xml');
+    const formats=new Map();
+    for(const a of defs.getElementsByTagNameNS('*','abstractNum')){
+      const levels=[...a.children].filter(l=>l.localName==='lvl' && !['none','bullet',undefined].includes(xmlAttribute(xmlChild(l,'numFmt'),'val')));
+      formats.set(xmlAttribute(a,'abstractNumId'),levels.map(l=>xmlAttribute(l,'ilvl')));
+    }
+    for(const n of defs.getElementsByTagNameNS('*','num')){
+      const id=xmlAttribute(xmlChild(n,'abstractNumId'),'val');
+      for(const level of formats.get(id)||[])ordered.add(xmlAttribute(n,'numId')+':'+level);
+    }
+  }
+  const rows=[...(body?.children||[])].filter(node=>node.localName==='p').map(p=>readParagraph(p,ordered));
   if(!rows.length)throw new Error('本文が見つかりません');
 
-  const name=file.name.replace(/\.docx$/i,'');
+  loadRows(file,rows);
+}
+function loadRows(file,rows){
+  const name=file.name.replace(/\.[^.]+$/,'');
   const suffix='_'+todayDate();
   const dated=name.endsWith(suffix);
   filenameInput.value=dated?name.slice(0,-suffix.length):name;
@@ -1158,11 +1300,21 @@ byId('wordFileInput').addEventListener('change',async event=>{
   const file=event.target.files[0];
   if(!file)return;
   try{
-    await importWord(file);
-    alert('Wordファイルを読み込みました。');
+    if(dataRows().some(r=>r.text||r.type!=='plain'||r.pageBreakBefore)&&!confirm('現在の下書きを開くファイルで置き換えますか？'))return;
+    if(/\.docx$/i.test(file.name))await importWord(file);
+    else if(/\.(md|markdown|txt)$/i.test(file.name)){
+      const rows=[],indents=[];
+      let page=false;
+      for(const v of (await file.text()).replace(/\r\n?/g,'\n').split('\n')){
+        if(v.trim()==='改ページ'){page=true;continue}
+        rows.push({...parsePastedRow(v,indents),pageBreakBefore:page});page=false;
+      }
+      if(page)rows.push({type:'plain',runs:[],pageBreakBefore:true});
+      loadRows(file,rows);
+    }else throw Error();
   }catch(error){
     console.error(error);
-    alert('Wordファイルを読み込めませんでした。\nこのアプリで作成した .docx は最も正確に復元できます。');
+    alert('読み込めませんでした。.docx、.md、.txt のファイルを選んでください。');
   }finally{event.target.value='';}
 });
 
