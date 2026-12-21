@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08059b">
+<meta name="application-name" content="文書作成ツール">
+<meta name="apple-mobile-web-app-title" content="文書作成">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <title>文書作成ツール</title>
 <style>
 :root{font-family:"BIZ UDゴシック","BIZ UDGothic","Yu Gothic",sans-serif;color:#111;background:#f4f5f7}
@@ -106,7 +117,7 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
 <div class="app">
   <div class="controls" aria-label="文書の操作">
     <div class="filename-heading">
-      <label for="filenameInput">ファイル名（任意）</label>
+      <label for="filenameInput"><img alt="" width="22" height="22" style="vertical-align:middle;margin-right:6px;border-radius:5px" src="./icons/icon-192.png">ファイル名（任意）</label>
       <label><input id="includeTodayDate" type="checkbox"> 今日の日付</label>
     </div>
     <input id="filenameInput" class="filename-input" type="text" placeholder="空欄なら本文の先頭行">
