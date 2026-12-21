@@ -91,7 +91,7 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
 .split .action:first-child{border-radius:8px 0 0 8px}
 .split .more.action{flex:0 0 36px;border-radius:0 8px 8px 0;border-left:1px solid #8886;font-size:18px}
 .pop{position:absolute;top:calc(100% + 4px);left:0;z-index:10;background:white;border:1px solid #d4d8df;box-shadow:0 6px 22px #18223626;border-radius:10px;padding:4px;min-width:180px;max-height:42dvh;overflow:auto}
-#copyMenu{left:auto;right:0}
+#copyMenu{left:auto;right:0;min-width:min(225px,75vw)}
 .pop button{display:block;width:100%;background:white;color:#152336;border:0;text-align:left;padding:11px;border-radius:6px;font-size:14px}
 .pop button:hover,.pop button:focus-visible{background:#eef3fa}
 .number{grid-template-columns:max-content minmax(0,1fr)}
@@ -147,7 +147,7 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
       <div class="split"><button class="action primary" id="downloadBtn">Wordで保存</button><button class="action primary more" aria-expanded="false" aria-controls="saveMenu" aria-label="保存形式を選択">▾</button>
         <div hidden class="pop" id="saveMenu"><button data-save="docx">Word（.docx）</button><button data-save="md">Markdown（.md）</button><button data-save="txt">テキスト（.txt）</button></div></div>
       <div class="split"><button class="action" id="copyDotTextBtn">コピー</button><button class="action more" aria-expanded="false" aria-controls="copyMenu" aria-label="コピー形式を選択">▾</button>
-        <div hidden class="pop" id="copyMenu"><button data-copy="dot">独自形式（、。）</button><button data-copy="chat">ChatGPT用コピー</button><button data-copy="md">Markdown形式</button><button data-copy="txt">通常のテキスト</button></div></div>
+        <div hidden class="pop" id="copyMenu"><button data-copy="dot">独自形式（、。）</button><button data-copy="chat">ChatGPT用（書式説明付き）</button><button data-copy="proof">ChatGPT用（添削依頼付き）</button><button data-copy="md">Markdown形式</button><button data-copy="txt">通常のテキスト</button></div></div>
       <button class="action" id="importBtn" title="Word・Markdown・テキスト">開く</button>
       <input id="wordFileInput" type="file" accept=".docx,.md,.markdown,.txt" hidden>
     </div>
@@ -169,8 +169,8 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
         <div class="help">
           <p>「本文 ▾」から大見出し（16pt）と中見出し（13pt）を選べます。行頭に「# 」か「## 」を付けて貼り付けるか、入力後に行末でEnterを押してください。全角の＃と全角スペースも使えます。見出しの次の行は本文です。</p>
           <p>「⇄ 番号」でボタンを切り替えます。行頭の 。／。。／。。。 は 1.／(1)／① に変換されます。貼り付け時または行末でEnterを押すと反映され、空行で番号がリセットされます。記号なしは 、。／、、。／、、、。 です。</p>
-          <p>「開く」は .docx・.md・.txt に対応。保存とコピーの ▾ から形式を選べます。通常のテキストは装飾が消えます。ChatGPT用コピーには書式ルールが付きます。別途依頼文を添え、回答のコード部分だけを貼り付けてください。</p>
-          <p>Markdownは大見出し・中見出し、リスト（最大3段）、太字、水平線に対応。赤字・改ページ・記号なしは独自記法で残します。</p>
+          <p>「開く」は .docx・.md・.txt に対応。保存とコピーの ▾ から形式を選べます。通常のテキストは装飾が消えます。ChatGPT用は「書式説明付き」と「添削依頼付き」から選べます。後者は同じ独自書式で添削結果を返すよう依頼します。回答のコード部分だけを貼り付けてください。</p>
+          <p>Markdownは大見出し・中見出し、リスト（最大3段）、太字、水平線に対応。コピー・保存では赤字を太字に、改ページを空行に、記号なしをリストの補足文に変換します。元の書式を残すには独自形式でコピーするかWordで保存してください。</p>
           <p>ファイル名が空欄なら本文の先頭行を使います。「今日の日付」を選ぶと、日本時間の日付を「_20261120」の形式で付けます。</p>
           <p>文中に「**文字**」（太字）、「!!文字!!」（赤字）、「**!!文字!!**」（赤字＋太字）、「黒#文字#」（黒字）と入力し、Enterを押します。貼り付けでも適用でき、１行に複数指定できます。</p>
           <p>文字を選択して「B」「赤字」「黒字」を押すと、選択範囲に適用します。カーソルだけのときは、次に入力する文字に適用します。</p>
@@ -1115,26 +1115,80 @@ function dotText(rows){
     return row.pageBreakBefore?['改ページ',body]:[body];
   }).join('\n');
 }
+function markdownInline(runs){
+  // Merge adjacent bold and red spans before writing emphasis delimiters.
+  const spans=mergeRuns(runs.map(r=>({text:r.text,bold:r.bold||r.red,red:false})));
+  return spans.map(r=>{
+    const value=r.text.replace(/[\\*\x60\[\]<>]/g,'\\$&');
+    return r.bold?value.replace(/^(\s*)(\S(?:[\s\S]*\S)?)(\s*)$/,'$1**$2**$3'):value;
+  }).join('').replace(/^([#>+-])(?=\s)/,'\\$1').replace(/^(\d+)([.)])(?=\s)/,'$1\\$2');
+}
+
+function markdownText(rows){
+  const out=[],parents=[];
+  let last='';
+  function gap(){
+    if(out.length&&out.at(-1)!=='')out.push('');
+    last='';
+  }
+  function hardBreak(){
+    if(last)out[out.length-1]=out.at(-1).trimEnd()+'  ';
+  }
+  for(const row of rows){
+    const t=row.type,l=row.level;
+    if(row.pageBreakBefore)gap();
+    if(t==='rule'||isHeading(t)){
+      gap();
+      out.push(t==='rule'?'---':headingMark(t)+markdownInline(row.runs));
+      gap();parents.length=0;continue;
+    }
+    if(!row.text.trim()){gap();parents.length=0;continue}
+    let prefix='',indent=0;
+    if(t==='number'||t==='bullet'){
+      if(last==='plain')gap();
+      parents.length=l;
+      indent=parents.slice().reverse().find(x=>x!=null)??0;
+      const mark=t==='number'?row.index+'. ':'- ';
+      prefix=' '.repeat(indent)+mark;
+      parents[l]=prefix.length;
+    }else if(t==='continue'&&parents[l]!=null){
+      if(parents.length>l+1)gap();else hardBreak();
+      parents.length=l+1;
+      prefix=' '.repeat(parents[l]);
+    }else{
+      if(last==='plain')hardBreak();else gap();
+      parents.length=0;
+    }
+    out.push(prefix+markdownInline(row.runs).replace(/\n/g,'  \n'+' '.repeat(prefix.length)));
+    last=parents.length?t:'plain';
+  }
+  if(out.at(-1)==='')out.pop();
+  return out.join('\n');
+}
+
 function exportText(rows,kind){
+  if(kind==='md')return markdownText(rows);
   if(kind==='dot')return dotText(rows);
-  if(kind==='chat')return [
-    '次の本文を依頼に沿って編集し、本文だけをコードブロックで返してください。',
+  if(kind==='chat'||kind==='proof')return [
+    ...(kind==='proof'?[
+      '以下の本文を添削してください。意味、事実、固有名詞、日時、数値を変えずに、誤字脱字や不自然な表現を直してください。',
+      '添削結果は入力と同じ独自書式で返してください。行の順序・階層・空行・装飾を保ち、通常のMarkdownの箇条書きには変換しないでください。',
+      '返答は添削後の本文だけを1つのコードブロックに入れてください。説明、書式ルール、【本文】のラベルは不要です。'
+    ]:['次の本文を依頼に沿って編集し、本文だけをコードブロックで返してください。']),
+    '【書式ルール】',
     '大見出しは「# 」、中見出しは「## 」で始め、半角スペースと見出しの階層を維持してください。',
     '行頭の「、」「、、」「、、、」は第1〜3段の箇条書き、「、。」「、、。」「、、、。」は同じ位置の記号なしです。',
     '「。」「。。」「。。。」は第1〜3段の自動番号です。数字は書かず、行頭の記号と空行を維持してください。',
     '**太字**、!!赤字!!、**!!赤い太字!!**、黒#黒字# を維持し、改ページと水平線はそれぞれ単独の行にしてください。',
     '【本文】',dotText(rows)].join('\n');
-  const md=kind==='md',widths=[2,2,2];
   return rows.flatMap(row=>{
     const l=row.level;
-    let prefix=md?headingMark(row.type):'';
+    let prefix='';
     if(['number','bullet'].includes(row.type)){
-      const mark=row.type==='number'?(md?row.index+'.':row.label):(md?'-':markers[l]);
-      widths[l]=mark.length+1;
-      prefix=' '.repeat(md?widths.slice(0,l).reduce((a,b)=>a+b,0):2*l)+mark+' ';
-    }else if(row.type==='continue')prefix=md?'、'.repeat(l+1)+'。':'  '.repeat(l+1);
-    const line=row.type==='rule'?'---':prefix+(md?formatCopyText(row.runs):row.text);
-    return row.pageBreakBefore?[md?'改ページ':'',line]:[line];
+      prefix='  '.repeat(l)+(row.type==='number'?row.label:markers[l])+' ';
+    }else if(row.type==='continue')prefix='  '.repeat(l+1);
+    const line=row.type==='rule'?'---':prefix+row.text;
+    return row.pageBreakBefore?['',line]:[line];
   }).join('\n');
 }
 function closeMenus(){
