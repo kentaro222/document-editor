@@ -141,7 +141,7 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
         <button class="toolbtn more" id="styleBtn" aria-controls="styleMenu" aria-expanded="false" type="button">本文</button>
         <button class="toolbtn levelbtn bullet-choice" data-level="1" type="button" aria-label="第1段">￭</button>
         <button class="toolbtn levelbtn bullet-choice" data-level="2" type="button" aria-label="第2段">￮</button>
-        <button class="toolbtn levelbtn bullet-choice" data-level="3" type="button" aria-label="第3段">✦</button>
+        <button class="toolbtn levelbtn bullet-choice" data-level="3" type="button" aria-label="第3段">–</button>
       </div>
       <div class="pop" id="styleMenu" hidden>
         <button data-style="plain">本文</button>
@@ -225,8 +225,8 @@ const previewBody=byId('previewBody');
 const filenameInput=byId('filenameInput');
 const includeTodayDate=byId('includeTodayDate');
 const storageKey='generalDocumentEditorState_v1';
-const markers=['￭','￮','✦'];
-const markerNames=['small-square','circle','star'];
+const markers=['￭','￮','–'];
+const markerNames=['small-square','circle','en-dash'];
 const wordMime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 let savedSelection=null;
 let typingStyle=null;
