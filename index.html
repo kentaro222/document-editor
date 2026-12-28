@@ -64,14 +64,14 @@ button{cursor:pointer;touch-action:manipulation}
 .preview-wrap{padding:8px;background:#eef0f3;border-radius:9px;overflow:hidden}
 #previewBody{display:flex;flex-direction:column;align-items:center;gap:20px}
 .page-frame{position:relative;flex:none}
-.page{position:absolute;top:0;left:0;width:793.7px;height:1122.52px;padding:132.33px 113.4px 113.4px;overflow:hidden;transform-origin:top left;background:white;box-shadow:0 2px 10px #0002;font-size:11pt;line-height:1.35}
+.page{position:absolute;top:0;left:0;width:793.7px;height:1122.52px;padding:25mm;overflow:hidden;transform-origin:top left;background:white;box-shadow:0 2px 10px #0002;font-size:11pt;line-height:1.35}
 .page-body{height:100%;position:relative;display:flow-root}
 .prow{white-space:pre-wrap;overflow-wrap:anywhere}
 .prow.lv2{padding-left:1.45em}
 .prow.lv3{padding-left:2.9em}
-.prow.blank{height:1.35em}
-.prow.rule{border-bottom:1px solid #667085;margin:12px 0;min-height:1px}
-.page-number{position:absolute;bottom:35px;left:0;width:100%;text-align:center;font-size:10px;color:#777}
+.prow.blank{height:18pt}
+.prow.rule{border-bottom:1px solid #667085;margin:0;box-sizing:border-box;height:18pt}
+.page-number{position:absolute;bottom:12.5mm;left:0;width:100%;text-align:center;font-size:10pt;line-height:12pt;color:#777}
 .footer{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:10px;border-top:1px solid #e8e9ec}
 details{flex:1;font-size:12px}
 summary{cursor:pointer;font-weight:700;padding:6px 0}
@@ -113,6 +113,18 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
 @media(max-width:380px){#lineTools .toolbtn{font-size:12px;padding:3px 1px}#lineTools .bullet-choice{min-width:26px;font-size:15px}#styleBtn{min-width:62px}}
 .line[data-restart="true"]::before{content:"番号リセット";display:block;grid-column:1/-1;color:#305987;font:12px/1.6 sans-serif;border-top:1px dashed #92a8c0;margin-top:6px}
 .line[data-restart="true"][data-page-break="true"]::before{content:"ページ区切り ・ 番号リセット"}
+.history{font:22px/1 sans-serif;color:#214e91}
+.history:disabled{color:#9ba5b3;background:#f6f7f9;cursor:default}
+@media(max-width:440px){#formatTools button{padding:3px 0;white-space:nowrap}}
+.page-body .prow{line-height:18pt;min-height:18pt}
+.page-body .prow.h1{line-height:24pt;min-height:24pt}
+.page-body .prow.h2{line-height:20pt;min-height:20pt}
+.page-body .prow .pmark{line-height:18pt}
+.page-body .prow.lv2{padding-left:10pt}
+.page-body .prow.lv3{padding-left:32pt}
+.page-body .prow.lv1{grid-template-columns:18pt minmax(0,1fr)}
+.page-body .prow:is(.lv2,.lv3){grid-template-columns:22pt minmax(0,1fr)}
+.page-body .number .pmark{min-width:0;padding:0}
 </style>
 </head>
 <body>
@@ -139,6 +151,8 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
       <button class="toolbtn" id="switchMode" type="button">⇄ 番号</button><button class="toolbtn" id="noMarkerBtn" type="button">記号なし</button>
     </div>
     <div class="toolbar-row toolbar-secondary" id="formatTools">
+      <button class="toolbtn history" id="undoBtn" type="button" disabled aria-label="元に戻す" title="元に戻す（Ctrl+Z）">↶</button>
+      <button class="toolbtn history" id="redoBtn" type="button" disabled aria-label="やり直す" title="やり直す（Ctrl+Y）">↷</button>
       <button class="toolbtn" id="pageBreakBtn" type="button" aria-label="改ページ" title="この行から改ページ・解除">改頁</button>
       <button class="toolbtn" id="ruleBtn" type="button" aria-label="水平線" title="水平線を挿入">―</button>
       <button class="toolbtn" id="boldBtn" type="button" aria-label="太字"><b>B</b></button>
@@ -169,6 +183,8 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
       <details>
         <summary>使い方</summary>
         <div class="help">
+          <p>↶ 元に戻す（Ctrl／⌘＋Z）、↷ やり直す（Ctrl＋Y または Ctrl／⌘＋Shift＋Z）。リセットも取り消せます。履歴はこの画面を開いている間のみ、最大100回です。</p>
+          <p>A4縦・上下左右25mm・ページ番号は下中央。フォントや折り返しにより、Wordの改ページ位置がプレビューと異なる場合があります。</p>
           <p>「本文 ▾」から大見出し（16pt）と中見出し（13pt）を選べます。行頭に「# 」か「## 」を付けて貼り付けるか、入力後に行末でEnterを押してください。全角の＃と全角スペースも使えます。見出しの次の行は本文です。</p>
           <p>「⇄ 番号」でボタンを切り替えます。行頭の 。／。。／。。。 は 1.／(1)／① に変換されます。貼り付け時または行末でEnterを押すと反映され、本文や空行、水平線、改ページ、中見出しを挟んでも連番が続きます。上位の番号が進むと下位の番号が1に戻ります。</p><p>大見出しで全段の番号が1に戻ります。任意の場所で最初から振り直すには「番号リセット」を単独の行に入力し、Enterを押してください。貼り付けにも対応します。解除は対象行の先頭でBackspace。リセットの表示は編集画面だけです。記号なしは 、。／、、。／、、、。 です。</p>
           <p>「開く」は .docx・.md・.txt に対応。保存とコピーの ▾ から形式を選べます。通常のテキストは装飾が消えます。ChatGPT用は「書式説明付き」と「添削依頼付き」から選べます。後者は同じ独自書式で添削結果を返すよう依頼します。回答のコード部分だけを貼り付けてください。</p>
@@ -500,6 +516,7 @@ function rememberSelection(){
   const range=selectionInEditor();
   if(!range)return;
   savedSelection=range.cloneRange();
+  if(currentEdit&&!composing)currentEdit.pos=caretState();
   updateTools(selectableText(range.startContainer).closest('.line'));
 }
 
@@ -610,7 +627,7 @@ editor.addEventListener('input',event=>{
   if(line?.dataset.type==='rule' && event.target.textContent)setLineType(line,'plain');
   if(!event.isComposing)finishTypedFormat();
   rememberSelection();
-  render();
+  render(true,['insertText','deleteContentBackward','deleteContentForward'].includes(event.inputType)?event.inputType:'');
 });
 document.addEventListener('selectionchange',rememberSelection);
 editor.addEventListener('pointerdown',clearTypingStyle);
@@ -977,8 +994,82 @@ function fitPreview(){
   }
 }
 
-function render(save=true){
+const undoStack=[],redoStack=[];
+let currentEdit=null,composing=false;
+function caretState(){
+  if(document.activeElement===filenameInput)return {name:true,a:filenameInput.selectionStart,b:filenameInput.selectionEnd};
+  const range=selectionInEditor()||savedSelection;
+  if(!range)return null;
+  const start=selectableText(range.startContainer),end=selectableText(range.endContainer);
+  if(!start||!end)return null;
+  const rows=Array.from(editor.children);
+  return {i:rows.indexOf(start.closest('.line')),j:rows.indexOf(end.closest('.line')),
+    a:pointOffset(start,range.startContainer,range.startOffset),b:pointOffset(end,range.endContainer,range.endOffset)};
+}
+function historyButtons(){
+  byId('undoBtn').disabled=!undoStack.length;
+  byId('redoBtn').disabled=!redoStack.length;
+}
+function recordEdit(rows,group=''){
+  if(composing)return;
+  const data=JSON.stringify({filename:filenameInput.value,date:includeTodayDate.checked,
+    rows:rows.map(({type,level,restart,pageBreakBefore,runs})=>({type,level,restart,pageBreakBefore,runs}))});
+  const pos=caretState(),now=Date.now();
+  if(currentEdit?.data===data){if(pos)currentEdit.pos=pos;return}
+  if(currentEdit){
+    const merge=group&&currentEdit.group===group&&now-currentEdit.time<650&&pos?.i===currentEdit.pos?.i;
+    if(!merge)undoStack.push(currentEdit);
+    if(undoStack.length>100)undoStack.shift();
+    redoStack.length=0;
+  }
+  currentEdit={data,pos,group,time:now};
+  historyButtons();
+}
+function stepHistory(redo){
+  if(composing)return;
+  const from=redo?redoStack:undoStack;
+  if(!from.length)return;
+  (redo?undoStack:redoStack).push(currentEdit);
+  currentEdit=from.pop();
+  currentEdit.group='';
+  const state=JSON.parse(currentEdit.data),p=currentEdit.pos;
+  filenameInput.value=state.filename;
+  includeTodayDate.checked=state.date;
+  setRows(state.rows);
+  if(p?.name){
+    filenameInput.focus();filenameInput.setSelectionRange(p.a,p.b);
+  }else{
+    const start=textOf(editor.children[p?.i]||editor.firstElementChild);
+    const end=editor.children[p?.j]?textOf(editor.children[p.j]):start;
+    selectOffsets(start,p?.a??0,end,p?.b??0);
+    start.scrollIntoView({block:'nearest'});
+  }
+  clearTimeout(saveTimer);saveTimer=null;
+  render(false);historyButtons();saveState();
+}
+byId('undoBtn').onclick=()=>stepHistory(false);
+byId('redoBtn').onclick=()=>stepHistory(true);
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||composing||e.altKey||!(e.ctrlKey||e.metaKey))return;
+  const key=e.key.toLowerCase();
+  if(key!=='z'&&key!=='y')return;
+  e.preventDefault();stepHistory(key==='y'||e.shiftKey);
+},true);
+document.addEventListener('beforeinput',e=>{
+  if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){
+    if(e.cancelable){e.preventDefault();e.stopImmediatePropagation();stepHistory(e.inputType==='historyRedo')}
+  }else if(currentEdit&&!composing){
+    currentEdit.pos=caretState()||currentEdit.pos;
+  }
+},true);
+document.addEventListener('compositionstart',()=>{composing=true},true);
+document.addEventListener('compositionend',()=>{
+  composing=false;
+  queueMicrotask(()=>recordEdit(dataRows()));
+},true);
+function render(save=true,group=''){
   const rows=dataRows();
+  if(save)recordEdit(rows,group);
   byId('filenamePreview').textContent=filename(rows);
   previewBody.replaceChildren();
   let pageBody;
@@ -998,7 +1089,7 @@ function render(save=true){
     frame.append(page);
     previewBody.append(frame);
   }
-  function fits(row){return row.offsetTop+row.offsetHeight<=pageBody.clientHeight+1;}
+  function fits(row){return row.offsetTop+row.offsetHeight<=pageBody.clientHeight;}
   newPage();
   for(const [i,data] of rows.entries()){
     if(data.pageBreakBefore && pageBody.childElementCount)newPage();
@@ -1023,7 +1114,7 @@ function render(save=true){
     if(fits(row))continue;
     const tooTall=row.offsetHeight>pageBody.clientHeight+1;
     row.remove();
-    if(row.lastElementChild && data.text && tooTall && pageBody.clientHeight){
+    if(row.lastElementChild && data.text && (tooTall||!isHeading(data.type)) && pageBody.clientHeight){
       const chars=Array.from(data.text);
       const offsets=[0];
       for(const char of chars)offsets.push(offsets.at(-1)+char.length);
@@ -1110,7 +1201,7 @@ byId('resetBtn').addEventListener('click',()=>{
   try{localStorage.removeItem(storageKey);}catch{}
   byId('status').textContent='';
   selectOffsets(textOf(editor.firstElementChild),0);
-  render(false);
+  recordEdit(dataRows());render(false);
 });
 
 function dotText(rows){
@@ -1253,7 +1344,7 @@ const contentTypeNs='http://schemas.openxmlformats.org/package/2006/content-type
 const xmlHeader='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const wordFont='<w:rFonts w:ascii="BIZ UDゴシック" w:eastAsia="BIZ UDゴシック" w:hAnsi="BIZ UDゴシック" w:hint="eastAsia"/>';
 const wordSize='<w:sz w:val="22"/><w:szCs w:val="22"/>';
-const wordSpacing='<w:spacing w:line="240" w:lineRule="auto"/>';
+const wordSpacing='<w:spacing w:before="0" w:after="0" w:line="360" w:lineRule="exact"/>';
 
 function escapeXml(value){
   const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'};
@@ -1286,13 +1377,13 @@ function paragraphXml(row){
 }
 
 function documentXml(rows){
-  return xmlHeader+'<w:document xmlns:w="'+wordNs+'"><w:body>'+rows.map((row,i)=>{
+  return xmlHeader+'<w:document xmlns:r="'+relationshipNs+'" xmlns:w="'+wordNs+'"><w:body>'+rows.map((row,i)=>{
     const p=paragraphXml(row);
     if(!row.restart)return p;
     const mark='<w:bookmarkStart w:id="'+i+'" w:name="_NumberRestart'+i+'"/><w:bookmarkEnd w:id="'+i+'"/>';
     return p.replace('</w:pPr>','</w:pPr>'+mark);
   }).join('')+
-    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1985" w:right="1701" w:bottom="1701" w:left="1701" w:header="851" w:footer="992" w:gutter="0"/><w:cols w:space="425"/><w:docGrid w:type="lines" w:linePitch="360"/></w:sectPr></w:body></w:document>';
+    '<w:sectPr><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="425"/></w:sectPr></w:body></w:document>';
 }
 
 function numberingXml(rows){
@@ -1324,7 +1415,7 @@ function headingStyle(n){
   const size=n===1?32:26;
   return '<w:style w:type="paragraph" w:styleId="Heading'+n+'"><w:name w:val="heading '+n+'"/>'+
     '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/>'+
-    '<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="'+(n===1?240:180)+'" w:after="'+(n===1?120:80)+'" w:line="324" w:lineRule="auto"/>'+
+    '<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="'+(n===1?240:180)+'" w:after="'+(n===1?120:80)+'" w:line="'+(n===1?480:400)+'" w:lineRule="exact"/>'+
     '<w:outlineLvl w:val="'+(n-1)+'"/></w:pPr><w:rPr>'+wordFont+'<w:b/><w:bCs/><w:sz w:val="'+size+'"/><w:szCs w:val="'+size+'"/></w:rPr></w:style>';
 }
 function buildWord(rows){
@@ -1334,14 +1425,19 @@ function buildWord(rows){
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
     '<Default Extension="xml" ContentType="application/xml"/>'+
     '<Override PartName="/word/document.xml" ContentType="'+contentType+'document.main+xml"/>'+
+    '<Override PartName="/word/footer1.xml" ContentType="'+contentType+'footer+xml"/>'+
     '<Override PartName="/word/styles.xml" ContentType="'+contentType+'styles+xml"/>'+
     '<Override PartName="/word/numbering.xml" ContentType="'+contentType+'numbering+xml"/></Types>');
   zip.file('_rels/.rels',relationshipsXml([['officeDocument','word/document.xml']]));
-  zip.file('word/_rels/document.xml.rels',relationshipsXml([['styles','styles.xml'],['numbering','numbering.xml']]));
+  zip.file('word/_rels/document.xml.rels',relationshipsXml([['styles','styles.xml'],['numbering','numbering.xml'],['footer','footer1.xml']]));
+  zip.file('word/footer1.xml',xmlHeader+'<w:ftr xmlns:w="'+wordNs+'"><w:p><w:pPr><w:spacing w:line="240" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr>'+
+    '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'+
+    '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t>1</w:t></w:r>'+
+    '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>');
   zip.file('word/document.xml',documentXml(rows));
   zip.file('word/numbering.xml',numberingXml(rows));
   zip.file('word/styles.xml',xmlHeader+'<w:styles xmlns:w="'+wordNs+'"><w:docDefaults><w:rPrDefault><w:rPr>'+
-    wordFont+wordSize+'</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'+
+    wordFont+wordSize+'</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:widowControl w:val="0"/><w:snapToGrid w:val="0"/><w:spacing w:before="0" w:after="0" w:line="360" w:lineRule="exact"/>'+
     '</w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal">'+
     '<w:name w:val="Normal"/></w:style>'+headingStyle(1)+headingStyle(2)+'</w:styles>');
   return zip;
@@ -1444,7 +1540,7 @@ function loadRows(file,rows){
   includeTodayDate.checked=dated;
   clearTimeout(saveTimer);
   setRows(rows);
-  render(false);
+  recordEdit(dataRows());render(false);
   saveState();
 }
 
@@ -1465,7 +1561,7 @@ byId('wordFileInput').addEventListener('change',async event=>{
   }finally{event.target.value='';}
 });
 
-filenameInput.addEventListener('input',()=>render());
+filenameInput.addEventListener('input',e=>render(true,e.inputType==='insertText'?'filename':''));
 includeTodayDate.addEventListener('change',()=>render());
 if(window.ResizeObserver)new ResizeObserver(fitPreview).observe(previewBody);
 else window.addEventListener('resize',fitPreview);
@@ -1479,7 +1575,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 setInterval(()=>{byId('filenamePreview').textContent=filename(dataRows());},60000);
 if(!restoreState())setRows([]);
-render(false);
+recordEdit(dataRows());render(false);
 </script>
 </body>
 </html>
