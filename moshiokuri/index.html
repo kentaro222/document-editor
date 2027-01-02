@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08059b">
+<meta name="application-name" content="舞台申し送り作成ツール">
+<meta name="apple-mobile-web-app-title" content="舞台申し送り">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="../icons/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../icons/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <title>舞台申し送り作成ツール v3</title>
 <style>
 :root{font-family:"BIZ UDゴシック","BIZ UDGothic","Yu Gothic",sans-serif;color:#111;background:#f4f5f7}
@@ -53,14 +64,14 @@ button{cursor:pointer;touch-action:manipulation}
 .preview-wrap{padding:8px;background:#eef0f3;border-radius:9px;overflow:hidden}
 #previewBody{display:flex;flex-direction:column;align-items:center;gap:20px}
 .page-frame{position:relative;flex:none}
-.page{position:absolute;top:0;left:0;width:793.7px;height:1122.52px;padding:132.33px 113.4px 113.4px;overflow:hidden;transform-origin:top left;background:white;box-shadow:0 2px 10px #0002;font-size:11pt;line-height:1.35}
+.page{position:absolute;top:0;left:0;width:793.7px;height:1122.52px;padding:25mm;overflow:hidden;transform-origin:top left;background:white;box-shadow:0 2px 10px #0002;font-size:11pt;line-height:1.35}
 .page-body{height:100%;position:relative;display:flow-root}
 .prow{white-space:pre-wrap;overflow-wrap:anywhere}
 .prow.lv2{padding-left:1.45em}
 .prow.lv3{padding-left:2.9em}
-.prow.blank{height:1.35em}
-.prow.rule{border-bottom:1px solid #667085;margin:12px 0;min-height:1px}
-.page-number{position:absolute;bottom:35px;left:0;width:100%;text-align:center;font-size:10px;color:#777}
+.prow.blank{height:18pt}
+.prow.rule{border-bottom:1px solid #667085;margin:0;box-sizing:border-box;height:18pt}
+.page-number{position:absolute;bottom:12.5mm;left:0;width:100%;text-align:center;font-size:10pt;line-height:12pt;color:#777}
 .footer{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:10px;border-top:1px solid #e8e9ec}
 details{flex:1;font-size:12px}
 summary{cursor:pointer;font-weight:700;padding:6px 0}
@@ -80,7 +91,7 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
 .split .action:first-child{border-radius:8px 0 0 8px}
 .split .more.action{flex:0 0 36px;border-radius:0 8px 8px 0;border-left:1px solid #8886;font-size:18px}
 .pop{position:absolute;top:calc(100% + 4px);left:0;z-index:10;background:white;border:1px solid #d4d8df;box-shadow:0 6px 22px #18223626;border-radius:10px;padding:4px;min-width:180px;max-height:42dvh;overflow:auto}
-#copyMenu{left:auto;right:0}
+#copyMenu{left:auto;right:0;min-width:min(225px,75vw)}
 .pop button{display:block;width:100%;background:white;color:#152336;border:0;text-align:left;padding:11px;border-radius:6px;font-size:14px}
 .pop button:hover,.pop button:focus-visible{background:#eef3fa}
 .number{grid-template-columns:max-content minmax(0,1fr)}
@@ -100,6 +111,22 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
 .h2{font-size:13pt;margin:9pt 0 4pt}
 .line.h1 .text,.line.h2 .text{line-height:1.35;min-height:1.35em}
 @media(max-width:380px){#lineTools .toolbtn{font-size:12px;padding:3px 1px}#lineTools .bullet-choice{min-width:26px;font-size:15px}#styleBtn{min-width:62px}}
+.line[data-resume="true"]::before,.line[data-restart="true"]::before{content:"番号リセット";display:block;grid-column:1/-1;color:#305987;font:12px/1.6 sans-serif;border-top:1px dashed #92a8c0;margin-top:6px}
+.line[data-restart="true"][data-page-break="true"]::before{content:"ページ区切り ・ 番号リセット"}
+.history{font:22px/1 sans-serif;color:#214e91}
+.history:disabled{color:#9ba5b3;background:#f6f7f9;cursor:default}
+@media(max-width:440px){#formatTools button{padding:3px 0;white-space:nowrap}}
+.page-body .prow{line-height:18pt;min-height:18pt}
+.page-body .prow.h1{line-height:24pt;min-height:24pt}
+.page-body .prow.h2{line-height:20pt;min-height:20pt}
+.page-body .prow .pmark{line-height:18pt}
+.page-body .prow.lv2{padding-left:10pt}
+.page-body .prow.lv3{padding-left:32pt}
+.page-body .prow.lv1{grid-template-columns:18pt minmax(0,1fr)}
+.page-body .prow:is(.lv2,.lv3){grid-template-columns:22pt minmax(0,1fr)}
+.page-body .number .pmark{min-width:0;padding:0}
+.line[data-resume="true"]::before{content:"番号継続"}
+.line[data-resume="true"][data-page-break="true"]::before{content:"ページ区切り ・ 番号継続"}
 #todayTitleBtn{border:1px solid #c8ccd2;border-radius:7px;background:#f5f7fb;color:#214d82;padding:5px 12px}
 .filename-heading{margin-bottom:4px}
 .doc-title{margin:0 0 18pt;font-size:11pt;font-weight:400;line-height:18pt;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -109,7 +136,7 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
 <div class="app">
   <div class="controls" aria-label="文書の操作">
     <div class="filename-heading">
-      <label for="titleInput">舞台申し送り　タイトル</label>
+      <label for="titleInput"><img alt="" width="22" height="22" style="vertical-align:middle;margin-right:6px;border-radius:5px" src="../icons/icon-192.png">舞台申し送り　タイトル</label>
       <button id="todayTitleBtn" type="button">本日の日付</button>
     </div>
     <input id="titleInput" class="filename-input" type="text" placeholder="空欄なら本日の日付と「舞台申し送り」">
@@ -119,7 +146,7 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
         <button class="toolbtn more" id="styleBtn" aria-controls="styleMenu" aria-expanded="false" type="button">本文</button>
         <button class="toolbtn levelbtn bullet-choice" data-level="1" type="button" aria-label="第1段">￭</button>
         <button class="toolbtn levelbtn bullet-choice" data-level="2" type="button" aria-label="第2段">￮</button>
-        <button class="toolbtn levelbtn bullet-choice" data-level="3" type="button" aria-label="第3段">✦</button>
+        <button class="toolbtn levelbtn bullet-choice" data-level="3" type="button" aria-label="第3段">–</button>
       </div>
       <div class="pop" id="styleMenu" hidden>
         <button data-style="plain">本文</button>
@@ -129,6 +156,8 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
       <button class="toolbtn" id="switchMode" type="button">⇄ 番号</button><button class="toolbtn" id="noMarkerBtn" type="button">記号なし</button>
     </div>
     <div class="toolbar-row toolbar-secondary" id="formatTools">
+      <button class="toolbtn history" id="undoBtn" type="button" disabled aria-label="元に戻す" title="元に戻す（Ctrl+Z）">↶</button>
+      <button class="toolbtn history" id="redoBtn" type="button" disabled aria-label="やり直す" title="やり直す（Ctrl+Y）">↷</button>
       <button class="toolbtn" id="pageBreakBtn" type="button" aria-label="改ページ" title="この行から改ページ・解除">改頁</button>
       <button class="toolbtn" id="ruleBtn" type="button" aria-label="水平線" title="水平線を挿入">―</button>
       <button class="toolbtn" id="boldBtn" type="button" aria-label="太字"><b>B</b></button>
@@ -139,7 +168,7 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
       <div class="split"><button class="action primary" id="downloadBtn">Wordで保存</button><button class="action primary more" aria-expanded="false" aria-controls="saveMenu" aria-label="保存形式を選択">▾</button>
         <div hidden class="pop" id="saveMenu"><button data-save="docx">Word（.docx）</button><button data-save="md">Markdown（.md）</button><button data-save="txt">テキスト（.txt）</button></div></div>
       <div class="split"><button class="action" id="copyDotTextBtn">コピー</button><button class="action more" aria-expanded="false" aria-controls="copyMenu" aria-label="コピー形式を選択">▾</button>
-        <div hidden class="pop" id="copyMenu"><button data-copy="dot">独自形式（、。）</button><button data-copy="chat">ChatGPT用コピー</button><button data-copy="md">Markdown形式</button><button data-copy="txt">通常のテキスト</button></div></div>
+        <div hidden class="pop" id="copyMenu"><button data-copy="dot">独自形式（、。）</button><button data-copy="chat">ChatGPT用（書式説明付き）</button><button data-copy="proof">ChatGPT用（添削依頼付き）</button><button data-copy="md">Markdown形式</button><button data-copy="txt">通常のテキスト</button></div></div>
       <button class="action" id="importBtn" title="Word・Markdown・テキスト">開く</button>
       <input id="wordFileInput" type="file" accept=".docx,.md,.markdown,.txt" hidden>
     </div>
@@ -159,10 +188,12 @@ summary{cursor:pointer;font-weight:700;padding:6px 0}
       <details>
         <summary>使い方</summary>
         <div class="help">
+          <p>↶ 元に戻す（Ctrl／⌘＋Z）、↷ やり直す（Ctrl＋Y または Ctrl／⌘＋Shift＋Z）。リセットも取り消せます。履歴はこの画面を開いている間のみ、最大100回です。</p>
+          <p>A4縦・上下左右25mm・ページ番号は下中央。フォントや折り返しにより、Wordの改ページ位置がプレビューと異なる場合があります。</p>
           <p>「本文 ▾」から大見出し（16pt）と中見出し（13pt）を選べます。行頭に「# 」か「## 」を付けて貼り付けるか、入力後に行末でEnterを押してください。全角の＃と全角スペースも使えます。見出しの次の行は本文です。</p>
-          <p>「⇄ 番号」でボタンを切り替えます。行頭の 。／。。／。。。 は 1.／(1)／① に変換されます。貼り付け時または行末でEnterを押すと反映され、空行で番号がリセットされます。記号なしは 、。／、、。／、、、。 です。</p>
-          <p>「開く」は .docx・.md・.txt に対応。保存とコピーの ▾ から形式を選べます。通常のテキストは装飾が消えます。ChatGPT用コピーには書式ルールが付きます。別途依頼文を添え、回答のコード部分だけを貼り付けてください。</p>
-          <p>Markdownは大見出し・中見出し、リスト（最大3段）、太字、水平線に対応。赤字・改ページ・記号なしは独自記法で残します。</p>
+          <p>「⇄ 番号」でボタンを切り替えます。行頭の 。／。。／。。。 は 1.／(1)／① に変換されます。貼り付け時または行末でEnterを押すと反映され、本文や空行、水平線、改ページを挟んでも連番が続きます。上位の番号が進むと下位の番号が1に戻ります。</p><p>大見出し・中見出しで全段の番号が1に戻ります。前の番号を続けるには、見出しの後、最初の番号付き項目より前に「番号継続」を単独の行で入力してEnterを押します。任意の場所で最初から振り直すには「番号リセット」を単独の行に入力し、Enterを押してください。貼り付けにも対応します。解除は対象行の先頭でBackspace。継続・リセットの表示は編集画面だけです。記号なしは 、。／、、。／、、、。 です。</p>
+          <p>「開く」は .docx・.md・.txt に対応。保存とコピーの ▾ から形式を選べます。通常のテキストは装飾が消えます。ChatGPT用は「書式説明付き」と「添削依頼付き」から選べます。後者は同じ独自書式で添削結果を返すよう依頼します。回答のコード部分だけを貼り付けてください。</p>
+          <p>Markdownは大見出し・中見出し、リスト（最大3段）、太字、水平線に対応。コピー・保存では赤字を太字に、改ページを空行に、記号なしをリストの補足文に変換します。元の書式を残すには独自形式でコピーするかWordで保存してください。</p>
           <p>初期タイトルは日本時間の「年.月.日 舞台申し送り」です。「本日の日付」で件名を残して日付を更新します。タイトルからピリオドとファイル名に使えない記号を除いて保存名を作ります。ファイルにはタイトルを含め、コピーは本文のみです。</p>
           <p>文中に「**文字**」（太字）、「!!文字!!」（赤字）、「**!!文字!!**」（赤字＋太字）、「黒#文字#」（黒字）と入力し、Enterを押します。貼り付けでも適用でき、１行に複数指定できます。</p>
           <p>文字を選択して「B」「赤字」「黒字」を押すと、選択範囲に適用します。カーソルだけのときは、次に入力する文字に適用します。</p>
@@ -205,15 +236,15 @@ function todayTitle(){
 }
 titleInput.value = todayTitle();
 
-const markers=['￭','￮','✦'];
-const markerNames=['small-square','circle','star'];
+const markers=['￭','￮','–'];
+const markerNames=['small-square','circle','en-dash'];
 const wordMime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 let savedSelection=null;
 let typingStyle=null;
 let pendingInput=null;
 let saveTimer;
 
-function makeLine({type='plain',level=0,pageBreakBefore=false,runs=[]}={}){
+function makeLine({type='plain',level=0,pageBreakBefore=false,restart=false,resume=false,runs=[]}={}){
   const row=document.createElement('div');
   row.className='line';
   const text=document.createElement('span');
@@ -224,6 +255,8 @@ function makeLine({type='plain',level=0,pageBreakBefore=false,runs=[]}={}){
   text.setAttribute('aria-label','本文の行');
   row.append(text);
   setLineType(row,type,level);
+  if(resume)row.dataset.resume='true';
+  if(restart)row.dataset.restart='true';
   if(pageBreakBefore)row.dataset.pageBreak='true';
   writeRuns(text,runs);
   return row;
@@ -495,6 +528,7 @@ function rememberSelection(){
   const range=selectionInEditor();
   if(!range)return;
   savedSelection=range.cloneRange();
+  if(currentEdit&&!composing)currentEdit.pos=caretState();
   updateTools(selectableText(range.startContainer).closest('.line'));
 }
 
@@ -605,7 +639,7 @@ editor.addEventListener('input',event=>{
   if(line?.dataset.type==='rule' && event.target.textContent)setLineType(line,'plain');
   if(!event.isComposing)finishTypedFormat();
   rememberSelection();
-  render();
+  render(true,['insertText','deleteContentBackward','deleteContentForward'].includes(event.inputType)?event.inputType:'');
 });
 document.addEventListener('selectionchange',rememberSelection);
 editor.addEventListener('pointerdown',clearTypingStyle);
@@ -730,9 +764,13 @@ function handleEnter(row,text,offset){
     else if(['水平線','---'].includes(value)){
       text.replaceChildren();
       addRule(row);
-    }else if(value==='改ページ'){
+    }else if(['番号リセット','番号継続','改ページ'].includes(value)){
       setLineType(row,'plain');
-      row.dataset.pageBreak='true';
+      if(value==='改ページ')row.dataset.pageBreak='true';
+      else{
+        delete row.dataset.restart;delete row.dataset.resume;
+        row.dataset[value==='番号継続'?'resume':'restart']='true';
+      }
       text.replaceChildren();
       selectOffsets(text,0);
       render();
@@ -780,10 +818,14 @@ editor.addEventListener('keydown',event=>{
 
   if(event.key==='Backspace' && !event.shiftKey && range?.collapsed && offset===0){
     const previous=row.previousElementSibling;
-    if(row.dataset.type==='plain' && !row.dataset.pageBreak && !previous)return;
+    if(row.dataset.type==='plain' && !row.dataset.resume && !row.dataset.restart && !row.dataset.pageBreak && !previous)return;
     event.preventDefault();
     clearTypingStyle();
-    if(row.dataset.type==='rule'){
+    if(row.dataset.resume){
+      delete row.dataset.resume;
+    }else if(row.dataset.restart){
+      delete row.dataset.restart;
+    }else if(row.dataset.type==='rule'){
       setLineType(row,'plain');
     }else if(row.dataset.pageBreak){
       delete row.dataset.pageBreak;
@@ -835,6 +877,22 @@ function parsePastedRow(value,indents=[]){
   return {type:match[2]?'continue':'bullet',level:match[1].length-1,runs:plainRuns(value.slice(match[0].length))};
 }
 
+function parseLines(source,from=0){
+  const items=[],indents=[];
+  let pageBreakBefore=false,restart=false,resume=false;
+  for(const [i,value] of source.replace(/\r\n?/g,'\n').split('\n').entries()){
+    const inline=i===0&&from!==0;
+    if(!inline&&value.trim()==='改ページ'){pageBreakBefore=true;continue}
+    if(!inline&&['番号リセット','<!-- -->'].includes(value.trim())){restart=true;resume=false;continue}
+    if(!inline&&value.trim()==='番号継続'){resume=true;restart=false;continue}
+    const data=inline?{type:'plain',level:0,runs:plainRuns(value)}:parsePastedRow(value,indents);
+    items.push({...data,pageBreakBefore,restart,resume});
+    pageBreakBefore=restart=resume=false;
+  }
+  if(pageBreakBefore||restart||resume)items.push({type:'plain',level:0,runs:[],pageBreakBefore,restart,resume});
+  return items;
+}
+
 editor.addEventListener('paste',event=>{
   const target=selectableText(event.target);
   if(!target || !event.clipboardData)return;
@@ -848,20 +906,7 @@ editor.addEventListener('paste',event=>{
   const to=range?pointOffset(last,range.endContainer,range.endOffset):from;
   const before=sliceRuns(firstRuns,0,from);
   const after=sliceRuns(runsFrom(last),to);
-  const items=[],indents=[];
-  let pendingBreak=false;
-  const raw=event.clipboardData.getData('text/plain');
-  raw.replace(/\r\n?/g,'\n').split('\n').forEach((value,index)=>{
-    if(value.trim()==='改ページ' && (index>0 || from===0)){
-      pendingBreak=true;
-      return;
-    }
-    const data=index===0 && from!==0
-      ? {type:'plain',level:0,runs:plainRuns(value)} : parsePastedRow(value,indents);
-    items.push({...data,pageBreakBefore:pendingBreak});
-    pendingBreak=false;
-  });
-  if(pendingBreak)items.push({type:'plain',level:0,runs:[],pageBreakBefore:true});
+  const items=parseLines(event.clipboardData.getData('text/plain'),from);
   let row=first.closest('.line');
   const lastRow=last.closest('.line');
   if(row!==lastRow){
@@ -871,6 +916,10 @@ editor.addEventListener('paste',event=>{
   const [initial,...remaining]=items;
   if(from===0 && (initial.type!=='plain' || row.dataset.type==='rule')){
     setLineType(row,initial.type,initial.level);
+  }
+  if(initial.restart||initial.resume){
+    delete row.dataset.restart;delete row.dataset.resume;
+    row.dataset[initial.resume?'resume':'restart']='true';
   }
   if(initial.pageBreakBefore)row.dataset.pageBreak='true';
   writeRuns(first,mergeRuns([...before,...initial.runs]));
@@ -894,30 +943,33 @@ editor.addEventListener('paste',event=>{
 
 function dataRows(){
   const count=[0,0,0],ids=[];
-  let nextId=5;
+  let nextId=5,pendingHeading=false;
   const rows= [...editor.children].map(row=>{
     const runs=runsFrom(textOf(row));
     const level=Number(row.dataset.level);
     return {
       level,type:row.dataset.type,marker:markerNames[level] ?? 'small-square',
-      pageBreakBefore:row.dataset.pageBreak==='true',
+      resume:row.dataset.resume==='true',restart:row.dataset.restart==='true',pageBreakBefore:row.dataset.pageBreak==='true',
       runs,text:runs.map(run=>run.text).join('')
     };
   });
   rows.forEach((row,i)=>{
     const l=row.level;
-    if(row.type==='rule'||(row.type==='plain'&&!row.text.trim())){
-      count.fill(0);ids.length=0;
-    }else if(row.type==='number'||row.type==='bullet'){
-      count.fill(0,l+1);ids.length=l+1;
-      if(row.type==='number'){
-        const n=++count[l];
-        row.listId=ids[l]??=nextId++;
-        row.index=n;
-        row.label=l===0?n+'.':l===1?'('+n+')':n<=20?String.fromCodePoint(9311+n):'('+n+')';
-        editor.children[i].querySelector('.marker').textContent=row.label;
-      }
+    // Defer a heading reset until the first numbered item so a following command can cancel it.
+    if(row.restart){count.fill(0);ids.length=0;pendingHeading=false}
+    if(row.resume)pendingHeading=false;
+    if(isHeading(row.type)){
+      if(pendingHeading){count.fill(0);ids.length=0}
+      pendingHeading=true;
     }
+    if(row.type!=='number')return;
+    if(pendingHeading){count.fill(0);ids.length=0;pendingHeading=false}
+    count.fill(0,l+1);ids.length=l+1;
+    const n=++count[l];
+    row.listId=ids[l]??=nextId++;
+    row.index=n;
+    row.label=l===0?n+'.':l===1?'('+n+')':n<=20?String.fromCodePoint(9311+n):'('+n+')';
+    editor.children[i].querySelector('.marker').textContent=row.label;
   });
   return rows;
 }
@@ -983,8 +1035,81 @@ function fitPreview(){
   }
 }
 
-function render(save=true){
+const undoStack=[],redoStack=[];
+let currentEdit=null,composing=false;
+function caretState(){
+  if(document.activeElement===titleInput)return {name:true,a:titleInput.selectionStart,b:titleInput.selectionEnd};
+  const range=selectionInEditor()||savedSelection;
+  if(!range)return null;
+  const start=selectableText(range.startContainer),end=selectableText(range.endContainer);
+  if(!start||!end)return null;
+  const rows=Array.from(editor.children);
+  return {i:rows.indexOf(start.closest('.line')),j:rows.indexOf(end.closest('.line')),
+    a:pointOffset(start,range.startContainer,range.startOffset),b:pointOffset(end,range.endContainer,range.endOffset)};
+}
+function historyButtons(){
+  byId('undoBtn').disabled=!undoStack.length;
+  byId('redoBtn').disabled=!redoStack.length;
+}
+function recordEdit(rows,group=''){
+  if(composing)return;
+  const data=JSON.stringify({title:titleInput.value,
+    rows:rows.map(({type,level,restart,resume,pageBreakBefore,runs})=>({type,level,restart,resume,pageBreakBefore,runs}))});
+  const pos=caretState(),now=Date.now();
+  if(currentEdit?.data===data){if(pos)currentEdit.pos=pos;return}
+  if(currentEdit){
+    const merge=group&&currentEdit.group===group&&now-currentEdit.time<650&&pos?.i===currentEdit.pos?.i;
+    if(!merge)undoStack.push(currentEdit);
+    if(undoStack.length>100)undoStack.shift();
+    redoStack.length=0;
+  }
+  currentEdit={data,pos,group,time:now};
+  historyButtons();
+}
+function stepHistory(redo){
+  if(composing)return;
+  const from=redo?redoStack:undoStack;
+  if(!from.length)return;
+  (redo?undoStack:redoStack).push(currentEdit);
+  currentEdit=from.pop();
+  currentEdit.group='';
+  const state=JSON.parse(currentEdit.data),p=currentEdit.pos;
+  titleInput.value=state.title;
+  setRows(state.rows);
+  if(p?.name){
+    titleInput.focus();titleInput.setSelectionRange(p.a,p.b);
+  }else{
+    const start=textOf(editor.children[p?.i]||editor.firstElementChild);
+    const end=editor.children[p?.j]?textOf(editor.children[p.j]):start;
+    selectOffsets(start,p?.a??0,end,p?.b??0);
+    start.scrollIntoView({block:'nearest'});
+  }
+  clearTimeout(saveTimer);saveTimer=null;
+  render(false);historyButtons();saveState();
+}
+byId('undoBtn').onclick=()=>stepHistory(false);
+byId('redoBtn').onclick=()=>stepHistory(true);
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||composing||e.altKey||!(e.ctrlKey||e.metaKey))return;
+  const key=e.key.toLowerCase();
+  if(key!=='z'&&key!=='y')return;
+  e.preventDefault();stepHistory(key==='y'||e.shiftKey);
+},true);
+document.addEventListener('beforeinput',e=>{
+  if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){
+    if(e.cancelable){e.preventDefault();e.stopImmediatePropagation();stepHistory(e.inputType==='historyRedo')}
+  }else if(currentEdit&&!composing){
+    currentEdit.pos=caretState()||currentEdit.pos;
+  }
+},true);
+document.addEventListener('compositionstart',()=>{composing=true},true);
+document.addEventListener('compositionend',()=>{
+  composing=false;
+  queueMicrotask(()=>recordEdit(dataRows()));
+},true);
+function render(save=true,group=''){
   const rows=dataRows();
+  if(save)recordEdit(rows,group);
   byId('filenamePreview').textContent=filename(rows);
   previewBody.replaceChildren();
   let pageBody;
@@ -1004,7 +1129,7 @@ function render(save=true){
     frame.append(page);
     previewBody.append(frame);
   }
-  function fits(row){return row.offsetTop+row.offsetHeight<=pageBody.clientHeight+1;}
+  function fits(row){return row.offsetTop+row.offsetHeight<=pageBody.clientHeight;}
   newPage();
   const title=document.createElement('div');
   title.className='doc-title';
@@ -1033,7 +1158,7 @@ function render(save=true){
     if(fits(row))continue;
     const tooTall=row.offsetHeight>pageBody.clientHeight+1;
     row.remove();
-    if(row.lastElementChild && data.text && tooTall && pageBody.clientHeight){
+    if(row.lastElementChild && data.text && (tooTall||!isHeading(data.type)) && pageBody.clientHeight){
       const chars=Array.from(data.text);
       const offsets=[0];
       for(const char of chars)offsets.push(offsets.at(-1)+char.length);
@@ -1089,7 +1214,7 @@ function setRows(rows){
   const lines=rows.map(row=>makeLine({
     type:['h1','h2','number','bullet','continue','plain','rule'].includes(row.type)?row.type:'plain',
     level:Math.min(3,Math.max(0,Number(row.level)||0)),
-    pageBreakBefore:row.pageBreakBefore===true,runs:mergeRuns(row.runs||[])
+    resume:row.resume===true,restart:row.restart===true,pageBreakBefore:row.pageBreakBefore===true,runs:mergeRuns(row.runs||[])
   }));
   editor.replaceChildren(...(lines.length?lines:[makeLine()]));
   updateTools(editor.firstElementChild);
@@ -1115,7 +1240,7 @@ byId('resetBtn').addEventListener('click',()=>{
   try{localStorage.removeItem(storageKey);}catch{}
   byId('status').textContent='';
   selectOffsets(textOf(editor.firstElementChild),0);
-  render(false);
+  recordEdit(dataRows());render(false);
 });
 
 function dotText(rows){
@@ -1123,29 +1248,87 @@ function dotText(rows){
     const prefix=isHeading(row.type)?headingMark(row.type):row.type==='number'?'。'.repeat(row.level+1):['bullet','continue'].includes(row.type)
       ? '、'.repeat(Math.min(3,row.level+1))+(row.type==='continue'?'。':'') : '';
     const body=row.type==='rule'?'水平線':prefix+formatCopyText(row.runs);
-    return row.pageBreakBefore?['改ページ',body]:[body];
+    return [...(row.resume?['番号継続']:row.restart?['番号リセット']:[]),...(row.pageBreakBefore?['改ページ']:[]),body];
   }).join('\n');
 }
+function markdownInline(runs){
+  // Merge adjacent bold and red spans before writing emphasis delimiters.
+  const spans=mergeRuns(runs.map(r=>({text:r.text,bold:r.bold||r.red,red:false})));
+  return spans.map(r=>{
+    const value=r.text.replace(/[\\*\x60\[\]<>]/g,'\\$&');
+    return r.bold?value.replace(/^(\s*)(\S(?:[\s\S]*\S)?)(\s*)$/,'$1**$2**$3'):value;
+  }).join('').replace(/^([#>+-])(?=\s)/,'\\$1').replace(/^(\d+)([.)])(?=\s)/,'$1\\$2');
+}
+
+function markdownText(rows){
+  const out=[],parents=[];
+  let last='';
+  function gap(){
+    if(out.length&&out.at(-1)!=='')out.push('');
+    last='';
+  }
+  function hardBreak(){
+    if(last)out[out.length-1]=out.at(-1).trimEnd()+'  ';
+  }
+  for(const row of rows){
+    const t=row.type,l=row.level;
+    if(row.restart){
+      gap();out.push('<!-- -->');gap()
+      parents.length=0;
+    }
+    if(row.pageBreakBefore)gap();
+    if(t==='rule'||isHeading(t)){
+      gap();
+      out.push(t==='rule'?'---':headingMark(t)+markdownInline(row.runs));
+      gap();parents.length=0;continue;
+    }
+    if(!row.text.trim()){gap();parents.length=0;continue}
+    let prefix='',indent=0;
+    if(t==='number'||t==='bullet'){
+      if(last==='plain')gap();
+      parents.length=l;
+      indent=parents.slice().reverse().find(x=>x!=null)??0;
+      const mark=t==='number'?row.index+'. ':'- ';
+      prefix=' '.repeat(indent)+mark;
+      parents[l]=prefix.length;
+    }else if(t==='continue'&&parents[l]!=null){
+      if(parents.length>l+1)gap();else hardBreak();
+      parents.length=l+1;
+      prefix=' '.repeat(parents[l]);
+    }else{
+      if(last==='plain')hardBreak();else gap();
+      parents.length=0;
+    }
+    out.push(prefix+markdownInline(row.runs).replace(/\n/g,'  \n'+' '.repeat(prefix.length)));
+    last=parents.length?t:'plain';
+  }
+  if(out.at(-1)==='')out.pop();
+  return out.join('\n');
+}
+
 function exportText(rows,kind){
+  if(kind==='md')return markdownText(rows);
   if(kind==='dot')return dotText(rows);
-  if(kind==='chat')return [
-    '次の本文を依頼に沿って編集し、本文だけをコードブロックで返してください。',
+  if(kind==='chat'||kind==='proof')return [
+    ...(kind==='proof'?[
+      '以下の本文を添削してください。意味、事実、固有名詞、日時、数値を変えずに、誤字脱字や不自然な表現を直してください。',
+      '添削結果は入力と同じ独自書式で返してください。行の順序・階層・空行・装飾を保ち、通常のMarkdownの箇条書きには変換しないでください。',
+      '返答は添削後の本文だけを1つのコードブロックに入れてください。説明、書式ルール、【本文】のラベルは不要です。'
+    ]:['次の本文を依頼に沿って編集し、本文だけをコードブロックで返してください。']),
+    '【書式ルール】',
     '大見出しは「# 」、中見出しは「## 」で始め、半角スペースと見出しの階層を維持してください。',
     '行頭の「、」「、、」「、、、」は第1〜3段の箇条書き、「、。」「、、。」「、、、。」は同じ位置の記号なしです。',
     '「。」「。。」「。。。」は第1〜3段の自動番号です。数字は書かず、行頭の記号と空行を維持してください。',
-    '**太字**、!!赤字!!、**!!赤い太字!!**、黒#黒字# を維持し、改ページと水平線はそれぞれ単独の行にしてください。',
+    '**太字**、!!赤字!!、**!!赤い太字!!**、黒#黒字# を維持し、改ページ・水平線・番号リセット・番号継続はそれぞれ単独の行のまま維持してください。',
     '【本文】',dotText(rows)].join('\n');
-  const md=kind==='md',widths=[2,2,2];
   return rows.flatMap(row=>{
     const l=row.level;
-    let prefix=md?headingMark(row.type):'';
+    let prefix='';
     if(['number','bullet'].includes(row.type)){
-      const mark=row.type==='number'?(md?row.index+'.':row.label):(md?'-':markers[l]);
-      widths[l]=mark.length+1;
-      prefix=' '.repeat(md?widths.slice(0,l).reduce((a,b)=>a+b,0):2*l)+mark+' ';
-    }else if(row.type==='continue')prefix=md?'、'.repeat(l+1)+'。':'  '.repeat(l+1);
-    const line=row.type==='rule'?'---':prefix+(md?formatCopyText(row.runs):row.text);
-    return row.pageBreakBefore?[md?'改ページ':'',line]:[line];
+      prefix='  '.repeat(l)+(row.type==='number'?row.label:markers[l])+' ';
+    }else if(row.type==='continue')prefix='  '.repeat(l+1);
+    const line=row.type==='rule'?'---':prefix+row.text;
+    return row.pageBreakBefore?['',line]:[line];
   }).join('\n');
 }
 function closeMenus(){
@@ -1200,7 +1383,7 @@ const contentTypeNs='http://schemas.openxmlformats.org/package/2006/content-type
 const xmlHeader='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const wordFont='<w:rFonts w:ascii="BIZ UDゴシック" w:eastAsia="BIZ UDゴシック" w:hAnsi="BIZ UDゴシック" w:hint="eastAsia"/>';
 const wordSize='<w:sz w:val="22"/><w:szCs w:val="22"/>';
-const wordSpacing='<w:spacing w:line="240" w:lineRule="auto"/>';
+const wordSpacing='<w:spacing w:before="0" w:after="0" w:line="360" w:lineRule="exact"/>';
 
 function escapeXml(value){
   const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'};
@@ -1235,8 +1418,14 @@ function paragraphXml(row){
 function documentXml(rows){
   const title='<w:p><w:pPr><w:pStyle w:val="HandoverTitle"/><w:keepNext/><w:spacing w:after="360" w:line="360" w:lineRule="exact"/></w:pPr>'+
     runXml({text:currentTitle()})+'</w:p>';
-  return xmlHeader+'<w:document xmlns:w="'+wordNs+'"><w:body>'+title+rows.map(paragraphXml).join('')+
-    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1985" w:right="1701" w:bottom="1701" w:left="1701" w:header="851" w:footer="992" w:gutter="0"/><w:cols w:space="425"/><w:docGrid w:type="lines" w:linePitch="360"/></w:sectPr></w:body></w:document>';
+  return xmlHeader+'<w:document xmlns:r="'+relationshipNs+'" xmlns:w="'+wordNs+'"><w:body>'+title+rows.map((row,i)=>{
+    const p=paragraphXml(row);
+    if(!row.restart&&!row.resume)return p;
+    const bookmark=row.resume?'_NumberResume':'_NumberRestart';
+    const mark='<w:bookmarkStart w:id="'+i+'" w:name="'+bookmark+i+'"/><w:bookmarkEnd w:id="'+i+'"/>';
+    return p.replace('</w:pPr>','</w:pPr>'+mark);
+  }).join('')+
+    '<w:sectPr><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="709" w:footer="709" w:gutter="0"/><w:cols w:space="425"/></w:sectPr></w:body></w:document>';
 }
 
 function numberingXml(rows){
@@ -1268,7 +1457,7 @@ function headingStyle(n){
   const size=n===1?32:26;
   return '<w:style w:type="paragraph" w:styleId="Heading'+n+'"><w:name w:val="heading '+n+'"/>'+
     '<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/>'+
-    '<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="'+(n===1?240:180)+'" w:after="'+(n===1?120:80)+'" w:line="324" w:lineRule="auto"/>'+
+    '<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="'+(n===1?240:180)+'" w:after="'+(n===1?120:80)+'" w:line="'+(n===1?480:400)+'" w:lineRule="exact"/>'+
     '<w:outlineLvl w:val="'+(n-1)+'"/></w:pPr><w:rPr>'+wordFont+'<w:b/><w:bCs/><w:sz w:val="'+size+'"/><w:szCs w:val="'+size+'"/></w:rPr></w:style>';
 }
 function buildWord(rows){
@@ -1278,14 +1467,19 @@ function buildWord(rows){
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
     '<Default Extension="xml" ContentType="application/xml"/>'+
     '<Override PartName="/word/document.xml" ContentType="'+contentType+'document.main+xml"/>'+
+    '<Override PartName="/word/footer1.xml" ContentType="'+contentType+'footer+xml"/>'+
     '<Override PartName="/word/styles.xml" ContentType="'+contentType+'styles+xml"/>'+
     '<Override PartName="/word/numbering.xml" ContentType="'+contentType+'numbering+xml"/></Types>');
   zip.file('_rels/.rels',relationshipsXml([['officeDocument','word/document.xml']]));
-  zip.file('word/_rels/document.xml.rels',relationshipsXml([['styles','styles.xml'],['numbering','numbering.xml']]));
+  zip.file('word/_rels/document.xml.rels',relationshipsXml([['styles','styles.xml'],['numbering','numbering.xml'],['footer','footer1.xml']]));
+  zip.file('word/footer1.xml',xmlHeader+'<w:ftr xmlns:w="'+wordNs+'"><w:p><w:pPr><w:spacing w:line="240" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr>'+
+    '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'+
+    '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:t>1</w:t></w:r>'+
+    '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>');
   zip.file('word/document.xml',documentXml(rows));
   zip.file('word/numbering.xml',numberingXml(rows));
   zip.file('word/styles.xml',xmlHeader+'<w:styles xmlns:w="'+wordNs+'"><w:docDefaults><w:rPrDefault><w:rPr>'+
-    wordFont+wordSize+'</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/>'+
+    wordFont+wordSize+'</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:widowControl w:val="0"/><w:snapToGrid w:val="0"/><w:spacing w:before="0" w:after="0" w:line="360" w:lineRule="exact"/>'+
     '</w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal">'+
     '<w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="HandoverTitle"><w:name w:val="舞台申し送りタイトル"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/></w:style>'+headingStyle(1)+headingStyle(2)+'</w:styles>');
   return zip;
@@ -1349,7 +1543,9 @@ function readParagraph(node,ordered){
     }
   }
   if(!runs.some(run=>run.text) && xmlChild(xmlChild(props,'pBdr'),'bottom'))type='rule';
-  return {type,level:isHeading(type)?0:level,runs:mergeRuns(runs),pageBreakBefore:xmlOn(xmlChild(props,'pageBreakBefore'))};
+  const restart=[...node.children].some(c=>c.localName==='bookmarkStart'&&/^_NumberRestart\d+$/.test(xmlAttribute(c,'name')));
+  const resume=[...node.children].some(c=>c.localName==='bookmarkStart'&&/^_NumberResume\d+$/.test(xmlAttribute(c,'name')));
+  return {restart,resume,type,level:isHeading(type)?0:level,runs:mergeRuns(runs),pageBreakBefore:xmlOn(xmlChild(props,'pageBreakBefore'))};
 }
 
 async function importWord(file){
@@ -1395,7 +1591,7 @@ function loadRows(file,rows,title){
   titleInput.value=title;
   clearTimeout(saveTimer);
   setRows(rows);
-  render(false);
+  recordEdit(dataRows());render(false);
   saveState();
 }
 
@@ -1404,18 +1600,11 @@ byId('wordFileInput').addEventListener('change',async event=>{
   const file=event.target.files[0];
   if(!file)return;
   try{
-    if((currentTitle()!==todayTitle()||dataRows().some(r=>r.text||r.type!=='plain'||r.pageBreakBefore))&&!confirm('現在の下書きを開くファイルで置き換えますか？'))return;
+    if((currentTitle()!==todayTitle()||dataRows().some(r=>r.resume||r.restart||r.text||r.type!=='plain'||r.pageBreakBefore))&&!confirm('現在の下書きを開くファイルで置き換えますか？'))return;
     if(/\.docx$/i.test(file.name))await importWord(file);
     else if(/\.(md|markdown|txt)$/i.test(file.name)){
-      const rows=[],indents=[];
-      let page=false;
       const {title,lines}=textParts(file.name,await file.text());
-      for(const v of lines){
-        if(v.trim()==='改ページ'){page=true;continue}
-        rows.push({...parsePastedRow(v,indents),pageBreakBefore:page});page=false;
-      }
-      if(page)rows.push({type:'plain',runs:[],pageBreakBefore:true});
-      loadRows(file,rows,title);
+      loadRows(file,parseLines(lines.join('\n')),title);
     }else throw Error();
   }catch(error){
     console.error(error);
@@ -1423,7 +1612,7 @@ byId('wordFileInput').addEventListener('change',async event=>{
   }finally{event.target.value='';}
 });
 
-titleInput.addEventListener('input',()=>render());
+titleInput.addEventListener('input',e=>render(true,e.inputType==='insertText'?'filename':''));
 byId('todayTitleBtn').addEventListener('click',updateDate);
 if(window.ResizeObserver)new ResizeObserver(fitPreview).observe(previewBody);
 else window.addEventListener('resize',fitPreview);
@@ -1437,7 +1626,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 setInterval(()=>{byId('filenamePreview').textContent=filename(dataRows());},60000);
 if(!restoreState())setRows([]);
-render(false);
+recordEdit(dataRows());render(false);
 </script>
 </body>
 </html>
